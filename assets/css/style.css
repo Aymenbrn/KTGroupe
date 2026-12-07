@@ -245,7 +245,7 @@ html.has-cursor .cursor.is-visible { opacity: 1; }
 }
 
 /* ---------- Réalisations ---------- */
-.works { position: relative; background: var(--bg-2); }
+.works { position: relative; background: var(--bg-2); margin-top: clamp(4.5rem, 10vw, 9rem); }
 .works__pin { height: 100vh; display: flex; flex-direction: column; justify-content: center; overflow: hidden; padding-top: 5rem; }
 .works__head { padding: 0 var(--pad); margin-bottom: 2.5rem; display: flex; flex-wrap: wrap; align-items: end; gap: 1rem 3rem; }
 .works__head .eyebrow { width: 100%; margin-bottom: 0; }
