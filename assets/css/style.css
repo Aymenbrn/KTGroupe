@@ -381,6 +381,31 @@ html.has-cursor .cursor.is-visible { opacity: 1; }
 .contact__info a { background: linear-gradient(var(--amber), var(--amber)) 0 100% / 0 1px no-repeat; transition: background-size .5s var(--ease); }
 .contact__info a:hover { background-size: 100% 1px; }
 
+/* Fiche contact de l'expert */
+.vcard {
+  margin-top: 2.5rem; max-width: 30rem; border-radius: 10px; overflow: hidden;
+  border: 1px solid var(--line); background: linear-gradient(160deg, var(--surface), var(--bg-2));
+  box-shadow: 0 30px 60px -30px rgba(0,0,0,.6);
+}
+.vcard__head { display: flex; align-items: center; gap: 1.25rem; padding: 1.5rem 1.75rem; border-bottom: 1px solid var(--line); position: relative; }
+.vcard__head::before { content: ""; position: absolute; left: 0; top: 0; bottom: 0; width: 3px; background: var(--grad); }
+.vcard__photo {
+  flex: none; width: 76px; height: 76px; border-radius: 50%; overflow: hidden;
+  display: grid; place-items: center; background: var(--grad); box-shadow: 0 0 0 3px var(--bg-2), 0 0 0 4px rgba(232,168,59,.5);
+}
+.vcard__photo img { width: 100%; height: 100%; object-fit: cover; }
+.vcard__photo span { font-family: var(--display); font-size: 1.8rem; color: #111; letter-spacing: .04em; }
+.vcard__name { font-family: var(--display); font-size: clamp(1.8rem, 2.6vw, 2.3rem); line-height: 1; }
+.vcard__role { margin-top: .35rem; font-size: .72rem; letter-spacing: .2em; text-transform: uppercase; color: var(--amber); font-weight: 600; }
+.vcard__list { list-style: none; margin: 0; padding: .5rem 1.75rem 1.25rem; }
+.vcard__list li { display: grid; grid-template-columns: 6.5rem 1fr; align-items: baseline; gap: 1rem; padding: .85rem 0; border-bottom: 1px solid var(--line); }
+.vcard__list li:last-child { border-bottom: 0; }
+.vcard__list small { font-size: .68rem; letter-spacing: .2em; text-transform: uppercase; color: var(--muted); }
+.vcard__list a, .vcard__list span { font-size: clamp(1rem, 1.3vw, 1.1rem); word-break: break-word; }
+.vcard__list a { background: linear-gradient(var(--amber), var(--amber)) 0 100% / 0 1px no-repeat; transition: background-size .5s var(--ease), color .3s; }
+.vcard__list a:hover { background-size: 100% 1px; color: var(--amber); }
+@media (max-width: 480px) { .vcard__list li { grid-template-columns: 1fr; gap: .2rem; } }
+
 .wizard { position: relative; align-self: start; padding: clamp(1.75rem, 3vw, 3rem); border-radius: 8px; background: rgba(18,24,35,.75); border: 1px solid var(--line); backdrop-filter: blur(10px); }
 .wizard__progress { height: 3px; background: var(--line); border-radius: 3px; margin-bottom: 2.25rem; overflow: hidden; }
 .wizard__progress span { display: block; height: 100%; width: 33.33%; background: var(--grad); transition: width .6s var(--ease); }
