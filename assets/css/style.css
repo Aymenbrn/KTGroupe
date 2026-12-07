@@ -616,3 +616,4 @@ body.is-loading .nav { opacity: 0; }
 .ba__handle { will-change: left; touch-action: none; }
 .ba__handle::before { content: ""; position: absolute; top: 0; bottom: 0; left: -30px; right: -30px; }
 @media (max-width: 900px) { .ba__handle span { width: 58px; height: 58px; margin: -29px 0 0 -29px; } }
+@media (max-width: 600px) { .wizard legend { white-space: nowrap; font-size: min(1.9rem, 6vw); } }
