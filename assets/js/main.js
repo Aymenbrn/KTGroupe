@@ -133,6 +133,35 @@
     if (d.open) $$('.qa').forEach(o => o !== d && (o.open = false));
   }));
 
+  /* ---------- Réalisations : flèches sur mobile ---------- */
+  (() => {
+    const track = $('.works__track');
+    const prev = $('[data-works-prev]'), next = $('[data-works-next]');
+    if (!track || !prev || !next) return;
+    const items = $$('.work', track);
+    const cur = $('[data-works-current]');
+    $('[data-works-total]').textContent = String(items.length).padStart(2, '0');
+    const index = () => {
+      const mid = track.scrollLeft + track.clientWidth / 2;
+      let best = 0, d = Infinity;
+      items.forEach((it, i) => { const c = it.offsetLeft + it.offsetWidth / 2; const dd = Math.abs(c - mid); if (dd < d) { d = dd; best = i; } });
+      return best;
+    };
+    const update = () => {
+      const i = index();
+      cur.textContent = String(i + 1).padStart(2, '0');
+      prev.disabled = i === 0; next.disabled = i === items.length - 1;
+    };
+    const go = i => {
+      const it = items[Math.max(0, Math.min(items.length - 1, i))];
+      track.scrollTo({ left: it.offsetLeft - (track.clientWidth - it.offsetWidth) / 2, behavior: reduce ? 'auto' : 'smooth' });
+    };
+    prev.addEventListener('click', () => go(index() - 1));
+    next.addEventListener('click', () => go(index() + 1));
+    track.addEventListener('scroll', () => requestAnimationFrame(update), { passive: true });
+    update();
+  })();
+
   /* ---------- Formulaire en étapes ---------- */
   const form = $('[data-wizard]');
   if (form) {
