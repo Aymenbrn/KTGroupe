@@ -355,7 +355,8 @@ body.is-loading .nav { opacity: 0; }
 
 /* ---------- Méthode ---------- */
 .method { background: var(--bg-2); }
-.method__head { max-width: 70rem; margin-bottom: 5rem; }
+.method__head { max-width: none; margin-bottom: 5rem; }
+.method__title { font-size: clamp(1.45rem, 6.3vw, 5rem); white-space: nowrap; }
 .steps { position: relative; list-style: none; margin: 0; padding: 0 0 0 clamp(4rem, 10vw, 9rem); display: grid; gap: clamp(3rem, 7vw, 6rem); }
 .steps__line { position: absolute; left: clamp(1.4rem, 3.5vw, 3rem); top: .5rem; bottom: .5rem; width: 2px; background: var(--line); }
 .steps__line i { position: absolute; inset: 0; background: var(--grad); transform: scaleY(0); transform-origin: top; }

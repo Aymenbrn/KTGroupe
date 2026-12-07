@@ -237,7 +237,9 @@
   };
   $$('[data-words]').forEach(wrapWords);
   $$('[data-split]').forEach(el => {
-    el.innerHTML = el.textContent.trim().split(/\s+/).map(w => `<span class="line" style="display:inline-block;vertical-align:top"><span>${w}</span></span>`).join(' ');
+    // un <br> dans le titre force un retour à la ligne
+    const words = s => s.trim().split(/\s+/).filter(Boolean).map(w => `<span class="line" style="display:inline-block;vertical-align:top"><span>${w}</span></span>`).join(' ');
+    el.innerHTML = el.innerHTML.split(/<br\s*\/?>/i).map(part => { const d = document.createElement('div'); d.innerHTML = part; return words(d.textContent); }).join('<br>');
   });
 
   /* ---------- Sans GSAP : afficher simplement ---------- */
