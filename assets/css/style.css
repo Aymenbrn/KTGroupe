@@ -610,3 +610,9 @@ body.is-loading .nav { opacity: 0; }
   .totop { width: 44px; height: 44px; right: .9rem; bottom: calc(5.1rem + env(safe-area-inset-bottom)); }
 }
 @media (min-width: 901px) { .contact .wizard { margin-top: clamp(2rem, 4vw, 4.5rem); } }
+
+/* Avant / après : glissement plus fluide au doigt */
+.ba__before { will-change: clip-path; }
+.ba__handle { will-change: left; touch-action: none; }
+.ba__handle::before { content: ""; position: absolute; top: 0; bottom: 0; left: -30px; right: -30px; }
+@media (max-width: 900px) { .ba__handle span { width: 58px; height: 58px; margin: -29px 0 0 -29px; } }

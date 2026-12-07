@@ -96,23 +96,36 @@
 
   /* ---------- Avant / après ---------- */
   $$('[data-ba]').forEach(ba => {
-    let drag = false;
-    const set = clientX => {
-      const r = ba.getBoundingClientRect();
-      const p = Math.min(100, Math.max(0, ((clientX - r.left) / r.width) * 100));
-      ba.style.setProperty('--pos', p + '%');
+    let drag = false, rect = null, cur = 50, target = 50, raf = 0;
+    const render = () => {
+      cur += (target - cur) * 0.38;
+      if (Math.abs(target - cur) < 0.05) cur = target;
+      ba.style.setProperty('--pos', cur.toFixed(2) + '%');
+      raf = cur !== target ? requestAnimationFrame(render) : 0;
     };
-    ba.addEventListener('pointerdown', e => { drag = true; set(e.clientX); ba.setPointerCapture(e.pointerId); });
-    ba.addEventListener('pointermove', e => { if (drag || e.pointerType === 'mouse') set(e.clientX); });
-    ba.addEventListener('pointerup', () => (drag = false));
-    ba.addEventListener('pointercancel', () => (drag = false));
-    ba.addEventListener('mouseleave', () => ba.style.setProperty('--pos', '50%'));
+    const to = p => { target = Math.min(100, Math.max(0, p)); if (!raf) raf = requestAnimationFrame(render); };
+    const set = clientX => {
+      const r = rect || ba.getBoundingClientRect();
+      to(((clientX - r.left) / r.width) * 100);
+    };
+    ba.addEventListener('pointerdown', e => {
+      drag = true; rect = ba.getBoundingClientRect(); set(e.clientX);
+      try { ba.setPointerCapture(e.pointerId); } catch (_) {}
+    });
+    ba.addEventListener('pointermove', e => {
+      if (!(drag || e.pointerType === 'mouse')) return;
+      const evs = e.getCoalescedEvents ? e.getCoalescedEvents() : null;
+      set(evs && evs.length ? evs[evs.length - 1].clientX : e.clientX);
+    });
+    const end = () => { drag = false; rect = null; };
+    ba.addEventListener('pointerup', end);
+    ba.addEventListener('pointercancel', end);
+    ba.addEventListener('mouseleave', () => to(50));
     // Accessibilité clavier
     ba.tabIndex = 0; ba.setAttribute('role', 'slider'); ba.setAttribute('aria-label', 'Comparer avant et après');
     ba.addEventListener('keydown', e => {
-      const cur = parseFloat(getComputedStyle(ba).getPropertyValue('--pos')) || 50;
-      if (e.key === 'ArrowLeft') ba.style.setProperty('--pos', Math.max(0, cur - 5) + '%');
-      if (e.key === 'ArrowRight') ba.style.setProperty('--pos', Math.min(100, cur + 5) + '%');
+      if (e.key === 'ArrowLeft') to(target - 5);
+      if (e.key === 'ArrowRight') to(target + 5);
     });
   });
 
