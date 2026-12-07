@@ -185,7 +185,17 @@ body.is-loading .nav { opacity: 0; }
 /* ---------- Hero ---------- */
 .hero { position: relative; height: 100vh; height: 100svh; min-height: 480px; display: flex; align-items: flex-end; overflow: hidden; }
 .hero__media { position: absolute; inset: 0; }
-.hero__media img { width: 100%; height: 120%; object-fit: cover; transform-origin: center; }
+.hero__track { position: absolute; inset: 0; height: 120%; transform-origin: center; }
+.hero__slide { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; opacity: 0; transform: scale(1.08); transition: opacity 1.6s ease, transform 7s linear; }
+.hero__slide.is-active { opacity: 1; transform: scale(1); }
+.hero__dots { position: absolute; z-index: 3; right: var(--pad); top: 50%; transform: translateY(-50%); display: flex; flex-direction: column; gap: .6rem; }
+.hero__dot { width: 4px; height: 26px; padding: 0; border: 0; border-radius: 4px; background: rgba(255,255,255,.3); cursor: pointer; transition: background .4s, height .4s; }
+.hero__dot.is-active { background: var(--amber); height: 44px; }
+@media (max-width: 900px) {
+  .hero__dots { top: auto; bottom: auto; top: 5.5rem; right: var(--pad); transform: none; flex-direction: row; }
+  .hero__dot { width: 22px; height: 3px; }
+  .hero__dot.is-active { width: 36px; height: 3px; }
+}
 .hero__shade {
   position: absolute; inset: 0;
   background:

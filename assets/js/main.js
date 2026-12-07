@@ -284,6 +284,24 @@
   all.then(start);
   setTimeout(start, 3500); // sécurité
 
+  /* ---------- Hero carrousel ---------- */
+  (() => {
+    const box = document.querySelector('[data-hero-carousel]');
+    if (!box) return;
+    const slides = [...box.querySelectorAll('.hero__slide')];
+    const dots = [...document.querySelectorAll('.hero__dot')];
+    let i = 0, timer;
+    const go = n => {
+      slides[i].classList.remove('is-active'); dots[i] && dots[i].classList.remove('is-active');
+      i = (n + slides.length) % slides.length;
+      slides[i].classList.add('is-active'); dots[i] && dots[i].classList.add('is-active');
+    };
+    const play = () => { clearInterval(timer); timer = setInterval(() => go(i + 1), 5500); };
+    dots.forEach((d, n) => d.addEventListener('click', () => { go(n); play(); }));
+    document.addEventListener('visibilitychange', () => document.hidden ? clearInterval(timer) : play());
+    play();
+  })();
+
   /* ---------- Hero parallax ---------- */
   gsap.to('[data-hero-img]', { yPercent: 15, ease: 'none', scrollTrigger: { trigger: '.hero', start: 'top top', end: 'bottom top', scrub: true } });
   gsap.to('.hero__content', { y: -80, opacity: .2, ease: 'none', scrollTrigger: { trigger: '.hero', start: 'center center', end: 'bottom top', scrub: true } });
