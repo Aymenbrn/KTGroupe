@@ -65,15 +65,17 @@
   if (fine && cursor) {
     const label = $('.cursor__label', cursor);
     document.documentElement.classList.add('has-cursor');
-    let x = innerWidth / 2, y = innerHeight / 2, cx = x, cy = y, seen = false;
-    addEventListener('mousemove', e => {
+    // Le point suit la souris 1:1, avec la vitesse et la sensibilité réglées par l'utilisateur
+    let x = 0, y = 0, queued = false;
+    const paint = () => { queued = false; cursor.style.transform = `translate3d(${x}px, ${y}px, 0)`; };
+    addEventListener('pointermove', e => {
+      if (e.pointerType !== 'mouse') return;
       x = e.clientX; y = e.clientY;
-      if (!seen) { seen = true; cx = x; cy = y; }
       cursor.classList.add('is-visible');
-    });
+      if (!queued) { queued = true; requestAnimationFrame(paint); }
+    }, { passive: true });
     document.addEventListener('mouseleave', () => cursor.classList.remove('is-visible'));
     document.addEventListener('mouseenter', () => cursor.classList.add('is-visible'));
-    (function loop() { cx += (x - cx) * .2; cy += (y - cy) * .2; cursor.style.transform = `translate(${cx}px, ${cy}px)`; requestAnimationFrame(loop); })();
     $$('a, button, [data-ba], .pair, summary, .choice').forEach(el => {
       el.addEventListener('mouseenter', () => {
         cursor.classList.add('is-hover');
