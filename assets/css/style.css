@@ -84,10 +84,10 @@ p { margin: 0; }
   position: fixed; inset: 0; z-index: 100; background: var(--bg);
   display: grid; place-items: center;
 }
-.loader__inner { display: flex; flex-direction: column; align-items: center; gap: 1.25rem; }
-.loader__logo { width: 84px; height: 84px; object-fit: contain; }
-.loader__count { font-family: var(--display); font-size: 2.5rem; letter-spacing: .05em; }
-.loader__bar { position: absolute; left: 0; right: 0; bottom: 0; height: 3px; background: var(--line); }
+.loader__inner { display: flex; flex-direction: column; align-items: center; gap: clamp(.5rem, 2vmin, 1.25rem); }
+.loader__logo { width: clamp(160px, 30vmin, 280px); height: clamp(160px, 30vmin, 280px); object-fit: contain; }
+.loader__count { font-family: var(--display); font-size: clamp(4.5rem, 14vmin, 8.5rem); line-height: .9; letter-spacing: .03em; background: var(--grad); -webkit-background-clip: text; background-clip: text; color: transparent; }
+.loader__bar { position: absolute; left: 0; right: 0; bottom: 0; height: 5px; background: var(--line); }
 .loader__bar span { display: block; height: 100%; width: 0; background: var(--grad); }
 
 /* ---------- Grain + curseur ---------- */
