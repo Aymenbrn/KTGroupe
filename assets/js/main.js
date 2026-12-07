@@ -141,10 +141,11 @@
     const items = $$('.work', track);
     const cur = $('[data-works-current]');
     $('[data-works-total]').textContent = String(items.length).padStart(2, '0');
+    const offset = it => { const t = track.getBoundingClientRect(), r = it.getBoundingClientRect(); return (r.left + r.width / 2) - (t.left + t.width / 2); };
+    let target = null;
     const index = () => {
-      const mid = track.scrollLeft + track.clientWidth / 2;
       let best = 0, d = Infinity;
-      items.forEach((it, i) => { const c = it.offsetLeft + it.offsetWidth / 2; const dd = Math.abs(c - mid); if (dd < d) { d = dd; best = i; } });
+      items.forEach((it, i) => { const dd = Math.abs(offset(it)); if (dd < d) { d = dd; best = i; } });
       return best;
     };
     const update = () => {
@@ -153,12 +154,21 @@
       prev.disabled = i === 0; next.disabled = i === items.length - 1;
     };
     const go = i => {
-      const it = items[Math.max(0, Math.min(items.length - 1, i))];
-      track.scrollTo({ left: it.offsetLeft - (track.clientWidth - it.offsetWidth) / 2, behavior: reduce ? 'auto' : 'smooth' });
+      target = Math.max(0, Math.min(items.length - 1, i));
+      track.scrollBy({ left: offset(items[target]), behavior: reduce ? 'auto' : 'smooth' });
+      cur.textContent = String(target + 1).padStart(2, '0');
+      prev.disabled = target === 0; next.disabled = target === items.length - 1;
     };
-    prev.addEventListener('click', () => go(index() - 1));
-    next.addEventListener('click', () => go(index() + 1));
-    track.addEventListener('scroll', () => requestAnimationFrame(update), { passive: true });
+    // pendant un défilement lancé par une flèche, on part de la cible déjà choisie
+    const base = () => (target !== null ? target : index());
+    prev.addEventListener('click', () => go(base() - 1));
+    next.addEventListener('click', () => go(base() + 1));
+    let idle;
+    track.addEventListener('scroll', () => {
+      clearTimeout(idle);
+      idle = setTimeout(() => { target = null; update(); }, 140);
+      if (target === null) requestAnimationFrame(update);
+    }, { passive: true });
     update();
   })();
 
