@@ -594,3 +594,4 @@ body.is-loading .nav { opacity: 0; }
 .quote::after { bottom: 0; background: linear-gradient(0deg, var(--bg), transparent); }
 .quote__text { z-index: 2; }
 .contact > * { position: relative; z-index: 2; }
+.quote__keep { display: inline-block; white-space: nowrap; }
