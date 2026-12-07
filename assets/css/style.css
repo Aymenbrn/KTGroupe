@@ -583,8 +583,8 @@ body.is-loading .nav { opacity: 0; }
 :root { --fade: clamp(7rem, 16vw, 14rem); }
 .works, .method, .faq {
   background:
-    radial-gradient(70% var(--fade) at 50% 0%, rgba(232,168,59,.07), transparent 100%),
-    radial-gradient(70% var(--fade) at 50% 100%, rgba(59,95,160,.09), transparent 100%),
+    linear-gradient(180deg, transparent 0, rgba(232,168,59,.05) calc(var(--fade) * .55), transparent calc(var(--fade) * 1.3)),
+    linear-gradient(0deg, transparent 0, rgba(59,95,160,.08) calc(var(--fade) * .55), transparent calc(var(--fade) * 1.3)),
     linear-gradient(180deg, var(--bg) 0, var(--bg-2) var(--fade), var(--bg-2) calc(100% - var(--fade)), var(--bg) 100%);
 }
 .quote::before, .quote::after, .contact::before {
