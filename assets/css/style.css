@@ -484,13 +484,18 @@ body.is-loading .nav { opacity: 0; }
 .mobilebar { display: none; }
 
 @media (max-width: 900px) {
-  /* Encadré confiance : grille régulière */
-  .trust__logos { display: grid; grid-template-columns: 1fr 1fr; gap: 1.5rem 1rem; width: 100%; }
-  .trust__logos li { justify-content: center; min-height: 2.6rem; }
-  .trust__logos li:last-child:nth-child(odd) { grid-column: 1 / -1; }
-  .trust__logos img { height: auto; max-height: 2rem; max-width: 100%; }
-  .trust__lockup img { max-height: 2.3rem; }
+  /* Encadré confiance : 5 logos sur 2 lignes (3 + 2, centrés) */
+  .trust__logos { display: grid; grid-template-columns: repeat(6, 1fr); gap: 1.25rem .75rem; width: 100%; }
+  .trust__logos li { grid-column: span 2; justify-content: center; min-height: 2.2rem; min-width: 0; }
+  .trust__logos li:nth-child(4) { grid-column: 2 / 4; }
+  .trust__logos li:nth-child(5) { grid-column: 4 / 6; }
+  .trust__logos img { height: auto; max-height: 1.45rem; max-width: 100%; }
+  .trust__lockup { gap: .35rem; }
+  .trust__lockup img { max-height: 1.8rem; }
+  .trust__lockup span { font-size: 1.25rem; }
   .trust__wordmark { align-items: center !important; }
+  .trust__wordmark span { font-size: 1.45rem; }
+  .trust__wordmark small { font-size: .5rem; letter-spacing: .32em; }
 
   /* Préoccupations / solutions : tout est visible, sans survol */
   .pair { min-height: 0; cursor: default; display: grid; }
