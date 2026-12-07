@@ -609,3 +609,4 @@ body.is-loading .nav { opacity: 0; }
 @media (max-width: 900px) {
   .totop { width: 44px; height: 44px; right: .9rem; bottom: calc(5.1rem + env(safe-area-inset-bottom)); }
 }
+@media (min-width: 901px) { .contact .wizard { margin-top: clamp(2rem, 4vw, 4.5rem); } }
