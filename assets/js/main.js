@@ -52,7 +52,13 @@
 
   /* ---------- Nav au scroll ---------- */
   const nav = $('.nav'); let lastY = 0;
+  const mobilebar = $('.mobilebar');
+  const contactEl = $('#contact');
   const onScroll = y => {
+    if (mobilebar) {
+      const c = contactEl.getBoundingClientRect().top;
+      mobilebar.classList.toggle('is-visible', y > innerHeight * .8 && c > innerHeight * .6);
+    }
     nav.classList.toggle('is-scrolled', y > 40);
     nav.classList.toggle('is-hidden', y > lastY && y > 400 && !menu.classList.contains('is-open'));
     lastY = y;
@@ -217,7 +223,7 @@
       .from('[data-hero-img]', { scale: 1.25, duration: 2.2, ease: 'expo.out' }, '-=.9')
       .from('.hero__title .line > span', { yPercent: 110, duration: 1.2, stagger: .09, ease: 'expo.out' }, '-=2')
       .from('.hero [data-reveal]', { y: 30, opacity: 0, duration: 1, stagger: .12, ease: 'expo.out' }, '-=1.2')
-      .from('.nav', { yPercent: -100, opacity: 0, duration: 1, ease: 'expo.out' }, '-=1');
+      ;
   };
   const all = Promise.all(imgs.slice(0, 4).map(img => img.complete ? 1 : new Promise(r => { img.onload = img.onerror = r; })));
   all.then(start);
