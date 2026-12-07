@@ -61,7 +61,7 @@
       mobilebar.classList.toggle('is-visible', y > innerHeight * .8 && c > innerHeight * .6);
     }
     nav.classList.toggle('is-scrolled', y > 40);
-    nav.classList.toggle('is-hidden', y > lastY && y > 400 && !menu.classList.contains('is-open'));
+    // l'en-tête reste toujours visible pendant le défilement
     lastY = y;
   };
   if (lenis) lenis.on('scroll', ({ scroll }) => onScroll(scroll));
