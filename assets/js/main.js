@@ -168,7 +168,7 @@
         `Email : ${d.get('email')}`,
         `Téléphone : ${d.get('tel') || '-'}`
       ].join('\n');
-      location.href = `mailto:contact@it-construction.fr?subject=${encodeURIComponent('Nouveau projet salle de sport - ' + d.get('nom'))}&body=${encodeURIComponent(body)}`;
+      location.href = `mailto:ilyes.kaabeche@ktgroupe.fr?subject=${encodeURIComponent('Nouveau projet salle de sport - ' + d.get('nom'))}&body=${encodeURIComponent(body)}`;
     });
     show(0);
   }
