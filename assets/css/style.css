@@ -197,8 +197,37 @@ html.has-cursor .cursor.is-visible { opacity: 1; }
 .marquee span { font-family: var(--display); font-size: clamp(1.8rem, 3.5vw, 3rem); letter-spacing: .03em; white-space: nowrap; color: transparent; -webkit-text-stroke: 1px rgba(255,255,255,.4); }
 .marquee__logo { height: clamp(1.9rem, 3.2vw, 2.8rem); width: auto; flex: none; opacity: .9; transition: opacity .3s; }
 .marquee:hover .marquee__logo { opacity: 1; }
+.marquee span:nth-of-type(odd) { color: var(--text); -webkit-text-stroke: 0; }
 .marquee b { color: var(--amber); font-weight: 400; }
 @keyframes marquee { to { transform: translateX(-50%); } }
+
+/* ---------- Ils nous font confiance ---------- */
+.trust { padding: clamp(2.5rem, 5vw, 4rem) var(--pad) 0; }
+.trust__box {
+  position: relative; border: 1px solid var(--line); border-radius: 8px;
+  background: linear-gradient(160deg, var(--surface), var(--bg-2));
+  padding: clamp(1.5rem, 3vw, 2.25rem) clamp(1.25rem, 4vw, 3rem);
+  display: flex; align-items: center; gap: clamp(1.5rem, 4vw, 3.5rem);
+}
+.trust__title {
+  flex: none; font-family: var(--display); font-size: clamp(1.6rem, 2.4vw, 2.2rem); line-height: .95;
+  max-width: 9ch; padding-right: clamp(1.5rem, 4vw, 3.5rem); border-right: 1px solid var(--line);
+}
+.trust__logos { list-style: none; margin: 0; padding: 0; flex: 1; display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 1.5rem 2.5rem; }
+.trust__logos li { display: flex; align-items: center; opacity: .72; transition: opacity .3s, transform .4s var(--ease); }
+.trust__logos li:hover { opacity: 1; transform: translateY(-2px); }
+.trust__logos img { height: clamp(1.6rem, 2.4vw, 2.2rem); width: auto; }
+.trust__lockup { gap: .6rem; }
+.trust__lockup img { height: clamp(2rem, 3vw, 2.7rem); }
+.trust__lockup span { font-family: var(--display); font-size: clamp(1.5rem, 2.2vw, 2rem); letter-spacing: .06em; line-height: 1; }
+.trust__wordmark { flex-direction: column; align-items: flex-start !important; line-height: .85; }
+.trust__wordmark span { font-family: var(--display); font-size: clamp(1.7rem, 2.6vw, 2.4rem); letter-spacing: .04em; }
+.trust__wordmark small { font-size: .62rem; letter-spacing: .42em; text-transform: uppercase; font-weight: 600; }
+@media (max-width: 900px) {
+  .trust__box { flex-direction: column; align-items: flex-start; }
+  .trust__title { max-width: none; padding: 0 0 1rem; border-right: 0; border-bottom: 1px solid var(--line); width: 100%; }
+  .trust__logos { justify-content: flex-start; gap: 1.5rem 2rem; }
+}
 
 /* ---------- Chiffres ---------- */
 .stats { display: grid; grid-template-columns: repeat(4, 1fr); padding: 0 var(--pad); border-bottom: 1px solid var(--line); }
