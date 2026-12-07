@@ -511,11 +511,14 @@ body.is-loading .nav { opacity: 0; }
   .trust__wordmark span { font-size: 1.45rem; }
   .trust__wordmark small { font-size: .5rem; letter-spacing: .32em; }
 
-  /* Préoccupations / solutions : tout est visible, sans survol */
-  .pair { min-height: 0; cursor: default; display: grid; }
-  .pair > div { position: relative; inset: auto; clip-path: none !important; padding: 1.75rem 1.5rem; }
-  .pair small { position: static; display: block; margin-bottom: 1rem; }
-  .pair__fix { border-top: 1px solid rgba(0,0,0,.15); }
+  /* Préoccupations / solutions : 2 colonnes côte à côte, sans survol */
+  .approach__grid { gap: .9rem; }
+  .pair { min-height: 0; cursor: default; display: grid; grid-template-columns: 1fr 1fr; }
+  .pair > div { position: relative; inset: auto; clip-path: none !important; padding: 1.1rem .9rem 1.2rem; justify-content: flex-start; }
+  .pair small { position: static; display: block; margin-bottom: .7rem; font-size: .56rem; letter-spacing: .14em; }
+  .pair h3 { font-size: clamp(1.15rem, 5.2vw, 1.5rem); line-height: 1.02; margin-bottom: .5rem; }
+  .pair p { font-size: .8rem; line-height: 1.45; }
+  .pair__fix { border-left: 1px solid rgba(0,0,0,.15); }
   .pair::after, .approach__hint { display: none; }
 
   /* Méthode : on récupère la largeur */
