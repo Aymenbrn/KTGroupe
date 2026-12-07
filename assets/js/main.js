@@ -64,8 +64,15 @@
   const cursor = $('.cursor');
   if (fine && cursor) {
     const label = $('.cursor__label', cursor);
-    let x = innerWidth / 2, y = innerHeight / 2, cx = x, cy = y;
-    addEventListener('mousemove', e => { x = e.clientX; y = e.clientY; });
+    document.documentElement.classList.add('has-cursor');
+    let x = innerWidth / 2, y = innerHeight / 2, cx = x, cy = y, seen = false;
+    addEventListener('mousemove', e => {
+      x = e.clientX; y = e.clientY;
+      if (!seen) { seen = true; cx = x; cy = y; }
+      cursor.classList.add('is-visible');
+    });
+    document.addEventListener('mouseleave', () => cursor.classList.remove('is-visible'));
+    document.addEventListener('mouseenter', () => cursor.classList.add('is-visible'));
     (function loop() { cx += (x - cx) * .2; cy += (y - cy) * .2; cursor.style.transform = `translate(${cx}px, ${cy}px)`; requestAnimationFrame(loop); })();
     $$('a, button, [data-ba], .pair, summary, .choice').forEach(el => {
       el.addEventListener('mouseenter', () => {

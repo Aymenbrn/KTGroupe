@@ -101,14 +101,18 @@ p { margin: 0; }
 .cursor {
   position: fixed; top: 0; left: 0; z-index: 95; pointer-events: none;
   width: 14px; height: 14px; margin: -7px 0 0 -7px; border-radius: 50%;
-  background: var(--amber); mix-blend-mode: difference;
+  background: var(--amber); box-shadow: 0 0 0 4px rgba(232,168,59,.18);
   display: grid; place-items: center;
-  transition: width .35s var(--ease), height .35s var(--ease), margin .35s var(--ease), background .35s;
+  transition: width .35s var(--ease), height .35s var(--ease), margin .35s var(--ease), background .35s, opacity .3s;
 }
-.cursor.is-hover { width: 64px; height: 64px; margin: -32px 0 0 -32px; background: var(--text); }
+.cursor.is-hover { width: 64px; height: 64px; margin: -32px 0 0 -32px; background: rgba(232,168,59,.88); box-shadow: 0 0 0 8px rgba(232,168,59,.15); }
 .cursor__label { font: 700 .7rem/1 var(--sans); letter-spacing: .1em; text-transform: uppercase; color: #000; opacity: 0; transition: opacity .2s; }
 .cursor.is-hover .cursor__label { opacity: 1; }
 @media (hover: none), (pointer: coarse) { .cursor { display: none; } }
+/* Curseur personnalisé actif : on masque la flèche du système partout */
+html.has-cursor, html.has-cursor * { cursor: none !important; }
+.cursor { opacity: 0; }
+html.has-cursor .cursor.is-visible { opacity: 1; }
 
 /* ---------- Navigation ---------- */
 .nav {
