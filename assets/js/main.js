@@ -43,6 +43,7 @@
     menu.classList.remove('is-open'); menu.setAttribute('aria-hidden', 'true');
     lenis && lenis.start();
   }
+  menu.addEventListener('click', e => { if (e.target === menu) closeMenu(); });
   burger.addEventListener('click', () => {
     const open = burger.getAttribute('aria-expanded') !== 'true';
     burger.setAttribute('aria-expanded', String(open));
