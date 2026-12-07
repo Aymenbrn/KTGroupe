@@ -408,7 +408,7 @@ body.is-loading .nav { opacity: 0; }
 }
 
 /* ---------- FAQ ---------- */
-.faq { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1.4fr); gap: 4rem; background: var(--bg-2); }
+.faq { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); gap: 4rem; background: var(--bg-2); }
 .faq__head { position: sticky; top: 7rem; align-self: start; }
 .faq__head .title { font-size: clamp(3rem, 7.5vw, 7.5rem); }
 .qa { border-bottom: 1px solid var(--line); }
