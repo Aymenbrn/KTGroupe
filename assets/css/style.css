@@ -430,7 +430,7 @@ body.is-loading .nav { opacity: 0; }
 @media (max-width: 900px) { .mission__cols { grid-template-columns: 1fr; gap: 1.5rem; } }
 
 /* ---------- Contact ---------- */
-.contact { display: grid; grid-template-columns: 1fr 1fr; gap: clamp(3rem, 6vw, 7rem); position: relative; overflow: hidden;
+.contact { display: grid; grid-template-columns: minmax(0, 40rem) minmax(0, 46rem); gap: clamp(3rem, 6vw, 7rem); position: relative; overflow: hidden;
   background: radial-gradient(60% 80% at 0% 100%, rgba(213,60,52,.18), transparent 60%), radial-gradient(50% 70% at 100% 0%, rgba(59,95,160,.22), transparent 60%), var(--bg); }
 .contact__title { white-space: nowrap; font-family: var(--display); font-size: clamp(3rem, 7.5vw, 7.5rem); line-height: .9; margin-bottom: 1.25rem; }
 .contact__info { list-style: none; padding: 0; margin: 3rem 0 0; display: grid; gap: 1.5rem; }
