@@ -214,7 +214,7 @@
     tl.to('.loader__inner', { y: -30, opacity: 0, duration: .5, ease: 'power2.in' })
       .to(loader, { clipPath: 'inset(0 0 100% 0)', duration: 1, ease: 'expo.inOut' }, '-=.1')
       .add(() => { loader.remove(); document.body.classList.remove('is-loading'); ScrollTrigger.refresh(); })
-      .from('[data-hero-img]', { scale: 1.25, duration: 2.2, ease: 'expo.out' }, '-=.9')
+      .from('[data-hero-img]', { scale: 1.06, duration: 2.2, ease: 'expo.out' }, '-=.9')
       .from('.hero__title .line > span', { yPercent: 110, duration: 1.2, stagger: .09, ease: 'expo.out' }, '-=2')
       .from('.hero [data-reveal]', { y: 30, opacity: 0, duration: 1, stagger: .12, ease: 'expo.out' }, '-=1.2')
       .from('.nav', { yPercent: -100, opacity: 0, duration: 1, ease: 'expo.out' }, '-=1');
@@ -224,7 +224,7 @@
   setTimeout(start, 3500); // sécurité
 
   /* ---------- Hero parallax ---------- */
-  gsap.to('[data-hero-img]', { yPercent: 15, ease: 'none', scrollTrigger: { trigger: '.hero', start: 'top top', end: 'bottom top', scrub: true } });
+  gsap.to('[data-hero-img]', { yPercent: 6, ease: 'none', scrollTrigger: { trigger: '.hero', start: 'top top', end: 'bottom top', scrub: true } });
   gsap.to('.hero__content', { y: -80, opacity: .2, ease: 'none', scrollTrigger: { trigger: '.hero', start: 'center center', end: 'bottom top', scrub: true } });
 
   /* ---------- Révélations génériques ---------- */
