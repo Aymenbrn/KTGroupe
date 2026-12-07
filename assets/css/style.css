@@ -374,7 +374,7 @@ body.is-loading .nav { opacity: 0; }
 .quote__text .w, .mission__title .w { opacity: .14; transition: none; }
 .quote__line { display: block; }
 .quote__line--gap { margin-top: .55em; }
-.quote__text .accent { background: linear-gradient(100deg, #f5c542, var(--amber) 45%, #ef7d2f); -webkit-background-clip: text; background-clip: text; color: transparent; }
+.quote__text .accent { display: inline-block; white-space: nowrap; padding-top: .1em; margin-top: -.1em; background: linear-gradient(100deg, #f7d046 0%, #eea23a 50%, #e86f2c 100%); -webkit-background-clip: text; background-clip: text; color: transparent; }
 
 /* ---------- Garanties ---------- */
 .guarantees__head { max-width: 60rem; margin-bottom: 4rem; }
