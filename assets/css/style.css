@@ -211,7 +211,7 @@ html.has-cursor .cursor.is-visible { opacity: 1; }
 }
 .trust__title {
   flex: none; font-family: var(--display); font-size: clamp(1.6rem, 2.4vw, 2.2rem); line-height: .95;
-  max-width: 9ch; padding-right: clamp(1.5rem, 4vw, 3.5rem); border-right: 1px solid var(--line);
+  white-space: nowrap; padding-right: clamp(1.5rem, 4vw, 3.5rem); border-right: 1px solid var(--line);
 }
 .trust__logos { list-style: none; margin: 0; padding: 0; flex: 1; display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 1.5rem 2.5rem; }
 .trust__logos li { display: flex; align-items: center; opacity: .72; transition: opacity .3s, transform .4s var(--ease); }
