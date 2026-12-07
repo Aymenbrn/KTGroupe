@@ -195,7 +195,8 @@ html.has-cursor .cursor.is-visible { opacity: 1; }
 .marquee { border-block: 1px solid var(--line); overflow: hidden; padding: 1.4rem 0; background: var(--bg); }
 .marquee__track { display: flex; width: max-content; gap: 2.5rem; align-items: center; animation: marquee 38s linear infinite; }
 .marquee span { font-family: var(--display); font-size: clamp(1.8rem, 3.5vw, 3rem); letter-spacing: .03em; white-space: nowrap; color: transparent; -webkit-text-stroke: 1px rgba(255,255,255,.4); }
-.marquee span:nth-of-type(3n+1) { color: var(--text); -webkit-text-stroke: 0; }
+.marquee__logo { height: clamp(1.9rem, 3.2vw, 2.8rem); width: auto; flex: none; opacity: .9; transition: opacity .3s; }
+.marquee:hover .marquee__logo { opacity: 1; }
 .marquee b { color: var(--amber); font-weight: 400; }
 @keyframes marquee { to { transform: translateX(-50%); } }
 
