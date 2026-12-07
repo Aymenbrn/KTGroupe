@@ -595,3 +595,18 @@ body.is-loading .nav { opacity: 0; }
 .quote__text { z-index: 2; }
 .contact > * { position: relative; z-index: 2; }
 .quote__keep { display: inline-block; white-space: nowrap; }
+
+/* ---------- Bouton retour en haut ---------- */
+.totop {
+  position: fixed; right: clamp(1rem, 2.5vw, 2rem); bottom: calc(clamp(1rem, 2.5vw, 2rem) + env(safe-area-inset-bottom)); z-index: 61;
+  width: 48px; height: 48px; border-radius: 50%; display: grid; place-items: center;
+  color: var(--text); background: rgba(7,9,14,.7); border: 1px solid rgba(255,255,255,.18);
+  backdrop-filter: blur(12px); -webkit-backdrop-filter: blur(12px);
+  opacity: 0; visibility: hidden; transform: translateY(16px);
+  transition: opacity .4s var(--ease), transform .4s var(--ease), visibility .4s, background .3s, color .3s, border-color .3s;
+}
+.totop.is-visible { opacity: 1; visibility: visible; transform: none; }
+.totop:hover { background: var(--amber); border-color: var(--amber); color: #111; }
+@media (max-width: 900px) {
+  .totop { width: 44px; height: 44px; right: .9rem; bottom: calc(5.1rem + env(safe-area-inset-bottom)); }
+}

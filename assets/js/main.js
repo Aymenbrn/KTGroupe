@@ -54,6 +54,7 @@
   /* ---------- Nav au scroll ---------- */
   const nav = $('.nav'); let lastY = 0;
   const mobilebar = $('.mobilebar');
+  const totop = $('.totop');
   const contactEl = $('#contact');
   const onScroll = y => {
     if (mobilebar) {
@@ -61,6 +62,7 @@
       mobilebar.classList.toggle('is-visible', y > innerHeight * .8 && c > innerHeight * .6);
     }
     nav.classList.toggle('is-scrolled', y > 40);
+    totop && totop.classList.toggle('is-visible', y > innerHeight * .9);
     // l'en-tête reste toujours visible pendant le défilement
     lastY = y;
   };
