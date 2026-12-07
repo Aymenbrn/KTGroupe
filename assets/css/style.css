@@ -578,3 +578,19 @@ body.is-loading .nav { opacity: 0; }
   .wizard__nav .btn { flex: 1; }
   .footer__row { flex-direction: column; gap: .5rem; }
 }
+
+/* ---------- Transitions de couleur entre les sections ---------- */
+:root { --fade: clamp(7rem, 16vw, 14rem); }
+.works, .method, .faq {
+  background:
+    radial-gradient(70% var(--fade) at 50% 0%, rgba(232,168,59,.07), transparent 100%),
+    radial-gradient(70% var(--fade) at 50% 100%, rgba(59,95,160,.09), transparent 100%),
+    linear-gradient(180deg, var(--bg) 0, var(--bg-2) var(--fade), var(--bg-2) calc(100% - var(--fade)), var(--bg) 100%);
+}
+.quote::before, .quote::after, .contact::before {
+  content: ""; position: absolute; left: 0; right: 0; height: var(--fade); z-index: 1; pointer-events: none;
+}
+.quote::before, .contact::before { top: 0; background: linear-gradient(180deg, var(--bg), transparent); }
+.quote::after { bottom: 0; background: linear-gradient(0deg, var(--bg), transparent); }
+.quote__text { z-index: 2; }
+.contact > * { position: relative; z-index: 2; }
