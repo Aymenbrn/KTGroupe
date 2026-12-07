@@ -154,7 +154,7 @@ p { margin: 0; }
 .hero__shade {
   position: absolute; inset: 0;
   background:
-    linear-gradient(180deg, rgba(7,9,14,.55) 0%, rgba(7,9,14,.15) 35%, rgba(7,9,14,.85) 78%, var(--bg) 100%),
+    linear-gradient(180deg, rgba(7,9,14,.55) 0%, rgba(7,9,14,.25) 25%, rgba(7,9,14,.8) 55%, rgba(7,9,14,.92) 80%, var(--bg) 100%),
     radial-gradient(80% 60% at 85% 20%, rgba(213,60,52,.25), transparent 60%);
 }
 .hero__content { position: relative; width: 100%; padding: 6rem var(--pad) clamp(1.75rem, 5vh, 4rem); }
@@ -177,6 +177,7 @@ p { margin: 0; }
 .hero__scroll i { width: 1px; height: 64px; background: var(--line); position: relative; overflow: hidden; }
 .hero__scroll i::after { content: ""; position: absolute; inset: 0; background: var(--amber); animation: drip 2s var(--ease) infinite; }
 @keyframes drip { 0%{transform:translateY(-100%)} 100%{transform:translateY(100%)} }
+@media (max-width: 1200px) { .hero__scroll { display: none; } }
 @media (max-width: 900px) {
   .hero__bottom { grid-template-columns: 1fr; gap: 1.25rem; }
   .hero__title { font-size: min(10.5vw, 13vh); }
