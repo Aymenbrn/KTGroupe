@@ -220,9 +220,22 @@
   }
 
   /* ---------- Découpage en mots ---------- */
-  $$('[data-words]').forEach(el => {
-    el.innerHTML = el.textContent.trim().split(/\s+/).map(w => `<span class="w">${w}</span>`).join(' ');
-  });
+  // Découpe chaque mot en <span class="w"> en conservant la mise en forme (dégradé, retours à la ligne)
+  const wrapWords = node => {
+    [...node.childNodes].forEach(n => {
+      if (n.nodeType === 3) {
+        const parts = n.textContent.split(/(\s+)/);
+        const frag = document.createDocumentFragment();
+        parts.forEach(p => {
+          if (!p) return;
+          if (/^\s+$/.test(p)) frag.appendChild(document.createTextNode(' '));
+          else { const s = document.createElement('span'); s.className = 'w'; s.textContent = p; frag.appendChild(s); }
+        });
+        n.replaceWith(frag);
+      } else if (n.nodeType === 1) wrapWords(n);
+    });
+  };
+  $$('[data-words]').forEach(wrapWords);
   $$('[data-split]').forEach(el => {
     el.innerHTML = el.textContent.trim().split(/\s+/).map(w => `<span class="line" style="display:inline-block;vertical-align:top"><span>${w}</span></span>`).join(' ');
   });

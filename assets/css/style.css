@@ -372,6 +372,9 @@ body.is-loading .nav { opacity: 0; }
 .quote__bg::after { content: ""; position: absolute; inset: 0; background: radial-gradient(70% 70% at 50% 50%, rgba(7,9,14,.3), var(--bg)); }
 .quote__text { position: relative; margin: 0; max-width: 72rem; text-align: center; font-family: var(--display); font-size: clamp(2.6rem, 6.4vw, 6.5rem); line-height: .98; }
 .quote__text .w, .mission__title .w { opacity: .14; transition: none; }
+.quote__line { display: block; }
+.quote__line--gap { margin-top: .55em; }
+.quote__text .accent { background: linear-gradient(100deg, #f5c542, var(--amber) 45%, #ef7d2f); -webkit-background-clip: text; background-clip: text; color: transparent; }
 
 /* ---------- Garanties ---------- */
 .guarantees__head { max-width: 60rem; margin-bottom: 4rem; }
