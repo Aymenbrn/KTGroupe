@@ -689,3 +689,23 @@ body.is-loading .nav { opacity: 0; }
   .contact__cards .book__cover { width: 5.5rem; }
   .contact__cards .book__ctas .btn { padding: 0 .75rem; }
 }
+
+/* ---------- Application : suivi du projet ---------- */
+.app { position: relative; padding: clamp(5rem, 10vw, 8rem) var(--pad); text-align: center; overflow: hidden;
+  background: radial-gradient(50% 70% at 50% 100%, rgba(232,168,59,.12), transparent 70%), var(--bg); }
+.app::before { content: ""; position: absolute; top: 0; left: var(--pad); right: var(--pad); height: 1px; background: var(--line); }
+.app__inner { max-width: 46rem; margin: 0 auto; display: flex; flex-direction: column; align-items: center; }
+.app .eyebrow { justify-content: center; }
+.app__lead { margin-top: 1.25rem; color: var(--muted); max-width: 34rem; }
+.app__stores { display: flex; flex-wrap: wrap; justify-content: center; gap: .9rem; margin-top: 2.25rem; }
+.store {
+  display: inline-flex; align-items: center; gap: .75rem; height: 3.6rem; padding: 0 1.4rem 0 1.15rem; border-radius: 12px;
+  background: #000; color: #fff; border: 1px solid rgba(255,255,255,.28); cursor: default; user-select: none;
+}
+.store svg { width: 1.7rem; height: 1.7rem; flex: none; }
+.store > span { display: flex; flex-direction: column; align-items: flex-start; text-align: left; font-size: 1.15rem; font-weight: 600; line-height: 1.05; letter-spacing: -.01em; }
+.store small { font-size: .66rem; font-weight: 500; letter-spacing: .02em; opacity: .85; margin-bottom: .15rem; }
+.app__soon { display: inline-flex; align-items: center; gap: .55rem; margin-top: 1.4rem; font-size: .75rem; letter-spacing: .2em; text-transform: uppercase; font-weight: 600; color: var(--amber); }
+.app__soon i { width: 8px; height: 8px; border-radius: 50%; background: var(--amber); box-shadow: 0 0 0 4px rgba(232,168,59,.2); animation: appPulse 1.8s ease-in-out infinite; }
+@keyframes appPulse { 50% { box-shadow: 0 0 0 8px rgba(232,168,59,0); } }
+@media (max-width: 480px) { .store { height: 3.3rem; padding: 0 1.1rem 0 .95rem; } .store > span { font-size: 1.02rem; } }
