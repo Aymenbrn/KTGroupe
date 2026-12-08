@@ -729,3 +729,15 @@ body.is-loading .nav { opacity: 0; }
 .work__meta > div { display: contents; }
 .work__meta h3 { grid-column: 2; }
 .work__meta p { grid-column: 1 / -1; max-width: none; white-space: nowrap; font-size: min(.92rem, calc(100cqi / 30.5)); margin-top: .2rem; }
+
+/* ---------- Passe responsive mobile ---------- */
+.faq__head .title { font-size: clamp(2.2rem, 7.5vw, 7.5rem); }
+@media (max-width: 600px) {
+  .work { width: 88vw; }
+  .contact__cards .book { gap: .8rem; }
+  .contact__cards .book__cover { width: 4.8rem; }
+  .contact__cards .book__ctas .btn { padding: 0 .8rem; }
+}
+@media (max-width: 360px) {
+  .contact__cards .book__ctas .btn { --h: 2.15rem; padding: 0 .65rem; font-size: .74rem; }
+}
