@@ -669,3 +669,23 @@ body.is-loading .nav { opacity: 0; }
 .contact__cards .book__cover img { object-position: left center; }
 .nav__title { display: flex; align-items: center; gap: .3rem; }
 .nav__kt { height: 1.02em; width: auto; margin: -.06em 0 0; }
+
+/* ---------- Contact v3 : fiche + petit bandeau book à gauche, formulaire à droite ---------- */
+@media (min-width: 901px) {
+  .contact { grid-template-columns: minmax(0, 1fr) minmax(0, 1.15fr); column-gap: clamp(1.5rem, 3vw, 3rem); }
+  .contact__cards { display: flex; flex-direction: column; gap: 1rem; grid-column: 1; grid-row: 2; }
+  .contact__cards .vcard { flex: 1; }
+  .contact .wizard { grid-column: 2; grid-row: 2; align-self: stretch; }
+}
+.contact__cards .book { flex-direction: row; align-items: center; gap: 1rem; padding: .75rem; }
+.contact__cards .book__cover { flex: none; width: 7.5rem; min-height: 0; aspect-ratio: 900 / 637; border-radius: 6px; }
+.contact__cards .book__badge { top: .35rem; right: .35rem; padding: .15rem .4rem; font-size: .55rem; }
+.contact__cards .book__body { padding: 0; flex: 1; min-width: 0; }
+.contact__cards .book__title { display: none; }
+.contact__cards .book__meta { margin-top: .2rem; font-size: .78rem; }
+.contact__cards .book__ctas { margin-top: .6rem; gap: .45rem; }
+.contact__cards .book__ctas .btn { --h: 2.3rem; padding: 0 .95rem; font-size: .78rem; flex: none; }
+@media (max-width: 420px) {
+  .contact__cards .book__cover { width: 5.5rem; }
+  .contact__cards .book__ctas .btn { padding: 0 .75rem; }
+}
