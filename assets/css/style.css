@@ -666,3 +666,4 @@ body.is-loading .nav { opacity: 0; }
 @media (min-width: 901px) and (max-width: 1099px) {
   .contact__cards { grid-template-columns: 1fr 1fr; }
 }
+.contact__cards .book__cover img { object-position: left center; }
