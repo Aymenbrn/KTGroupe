@@ -741,3 +741,7 @@ body.is-loading .nav { opacity: 0; }
 @media (max-width: 360px) {
   .contact__cards .book__ctas .btn { --h: 2.15rem; padding: 0 .65rem; font-size: .74rem; }
 }
+
+/* Avant/après : cartes un peu plus petites */
+.work { width: clamp(260px, 31vw, 460px); }
+@media (max-width: 900px) { .work { width: 76vw; } }
