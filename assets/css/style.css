@@ -709,3 +709,4 @@ body.is-loading .nav { opacity: 0; }
 .app__soon i { width: 8px; height: 8px; border-radius: 50%; background: var(--amber); box-shadow: 0 0 0 4px rgba(232,168,59,.2); animation: appPulse 1.8s ease-in-out infinite; }
 @keyframes appPulse { 50% { box-shadow: 0 0 0 8px rgba(232,168,59,0); } }
 @media (max-width: 480px) { .store { height: 3.3rem; padding: 0 1.1rem 0 .95rem; } .store > span { font-size: 1.02rem; } }
+#app-title { white-space: nowrap; font-size: clamp(2.4rem, 7.5vw, 7.5rem); }
