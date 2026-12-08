@@ -745,3 +745,4 @@ body.is-loading .nav { opacity: 0; }
 /* Avant/après : cartes un peu plus petites */
 .work { width: clamp(260px, 31vw, 460px); }
 @media (max-width: 900px) { .work { width: 76vw; } }
+.work__meta h3 { white-space: nowrap; font-size: min(clamp(1.6rem, 2.3vw, 2.2rem), calc((100cqi - 3.4rem) / 12.6)); }
