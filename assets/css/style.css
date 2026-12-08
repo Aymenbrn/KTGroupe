@@ -125,8 +125,8 @@ html.has-cursor .cursor.is-visible { opacity: 1; }
 .nav.is-hidden { transform: translateY(-100%); }
 body.is-loading .nav { opacity: 0; }
 .nav__brand { display: flex; align-items: center; gap: .75rem; margin-right: auto; }
-.nav__brand img { width: 58px; height: 58px; object-fit: contain; margin: -9px -4px -9px -8px; }
-@media (max-width: 480px) { .nav__brand img { width: 52px; height: 52px; margin: -8px -4px -8px -8px; } }
+.nav__brand > img { width: 58px; height: 58px; object-fit: contain; margin: -9px -4px -9px -8px; }
+@media (max-width: 480px) { .nav__brand > img { width: 52px; height: 52px; margin: -8px -4px -8px -8px; } }
 .nav__brand span { font-family: var(--display); font-size: 1.6rem; letter-spacing: .04em; line-height: 1; }
 .nav__brand em { display: block; font-style: normal; font-family: var(--sans); font-size: .6rem; letter-spacing: .3em; text-transform: uppercase; color: var(--muted); margin-top: .2rem; }
 .nav__links { display: flex; gap: 2rem; }
@@ -667,3 +667,5 @@ body.is-loading .nav { opacity: 0; }
   .contact__cards { grid-template-columns: 1fr 1fr; }
 }
 .contact__cards .book__cover img { object-position: left center; }
+.nav__title { display: flex; align-items: center; gap: .3rem; }
+.nav__kt { height: 1.02em; width: auto; margin: -.06em 0 0; }
