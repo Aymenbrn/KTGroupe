@@ -726,7 +726,6 @@ body.is-loading .nav { opacity: 0; }
 /* Avant/après : description sur une seule ligne, sur toute la largeur de la carte */
 .work { container-type: inline-size; }
 .work__meta { display: grid; grid-template-columns: auto minmax(0, 1fr); column-gap: 1.25rem; align-items: start; }
-.work__num { grid-row: 1 / span 2; }
 .work__meta > div { display: contents; }
 .work__meta h3 { grid-column: 2; }
-.work__meta p { grid-column: 2; max-width: none; white-space: nowrap; font-size: min(.92rem, calc((100cqi - 3.4rem) / 31)); }
+.work__meta p { grid-column: 1 / -1; max-width: none; white-space: nowrap; font-size: min(.92rem, calc(100cqi / 30.5)); margin-top: .2rem; }
