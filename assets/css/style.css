@@ -648,3 +648,21 @@ body.is-loading .nav { opacity: 0; }
   .contact__cards .book__cover { aspect-ratio: 900 / 637; flex: none; }
 }
 .contact { row-gap: clamp(2.5rem, 4vw, 4rem); }
+
+/* ---------- Contact : fiche, book et formulaire alignés côte à côte ---------- */
+.contact { grid-template-columns: minmax(0, 1fr); align-items: stretch; }
+.contact__left { grid-column: 1 / -1; }
+.contact .wizard { margin-top: 0; }
+.contact__cards .vcard__list li { grid-template-columns: 1fr; gap: .2rem; }
+.contact__cards .vcard, .contact__cards .book { display: flex; flex-direction: column; }
+.contact__cards .vcard__list { flex: 1; display: flex; flex-direction: column; justify-content: space-around; }
+@media (min-width: 1100px) {
+  .contact { grid-template-columns: minmax(0, 1fr) minmax(0, 1fr) minmax(0, 1.35fr); column-gap: 1.5rem; }
+  .contact__cards { display: contents; }
+  .contact__cards .vcard { grid-column: 1; grid-row: 2; }
+  .contact__cards .book { grid-column: 2; grid-row: 2; }
+  .contact .wizard { grid-column: 3; grid-row: 2; align-self: stretch; display: flex; flex-direction: column; }
+}
+@media (min-width: 901px) and (max-width: 1099px) {
+  .contact__cards { grid-template-columns: 1fr 1fr; }
+}
