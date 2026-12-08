@@ -274,6 +274,36 @@
         <p class="eyebrow" data-reveal>Prêt à travailler ensemble ?</p>
         <h2 class="contact__title" data-split>Construisons<br>votre projet.</h2>
         <p class="muted" data-reveal>Consultation et devis gratuits. Réponse rapide.</p>
+      </div>
+
+      <form class="wizard" data-wizard novalidate>
+        <div class="wizard__progress"><span></span></div>
+        <fieldset class="wizard__step is-active" data-step="1">
+          <legend>Avez-vous déjà une salle de sport ?</legend>
+          <label class="choice"><input type="radio" name="situation" value="J'ai déjà une salle de sport"><span>Oui, j'ai déjà une salle de sport</span></label>
+          <label class="choice"><input type="radio" name="situation" value="J'ai un projet d'ouverture"><span>Non, mais j'ai un projet d'ouverture</span></label>
+          <label class="choice"><input type="radio" name="situation" value="J'ai juste une idée pour le moment"><span>J'ai juste une idée pour le moment</span></label>
+        </fieldset>
+        <fieldset class="wizard__step" data-step="2">
+          <legend>Parlez-nous de votre projet</legend>
+          <label class="field"><span>Budget estimé</span><input type="text" name="budget" placeholder="Ex : 500 000 – 1 000 000 €"></label>
+          <label class="field"><span>Description</span><textarea name="projet" rows="4" placeholder="Surface, objectifs, équipements souhaités…"></textarea></label>
+        </fieldset>
+        <fieldset class="wizard__step" data-step="3">
+          <legend>Vos coordonnées</legend>
+          <label class="field"><span>Nom et prénom</span><input type="text" name="nom" autocomplete="name" required></label>
+          <label class="field"><span>Email</span><input type="email" name="email" autocomplete="email" required></label>
+          <label class="field"><span>Téléphone</span><input type="tel" name="tel" autocomplete="tel"></label>
+        </fieldset>
+        <div class="wizard__nav">
+          <button type="button" class="btn btn--ghost" data-prev hidden>← Retour</button>
+          <button type="button" class="btn" data-next>Continuer <span class="btn__arrow">→</span></button>
+          <button type="submit" class="btn" data-submit hidden>Envoyer ma demande <span class="btn__arrow">→</span></button>
+        </div>
+        <p class="wizard__note muted">L'envoi ouvre votre messagerie avec la demande pré-remplie.</p>
+      </form>
+
+      <div class="contact__cards">
         <article class="vcard" data-reveal>
           <header class="vcard__head">
             <div class="vcard__photo" data-expert-photo>
@@ -307,33 +337,6 @@
           </div>
         </article>
       </div>
-
-      <form class="wizard" data-wizard novalidate>
-        <div class="wizard__progress"><span></span></div>
-        <fieldset class="wizard__step is-active" data-step="1">
-          <legend>Avez-vous déjà une salle de sport ?</legend>
-          <label class="choice"><input type="radio" name="situation" value="J'ai déjà une salle de sport"><span>Oui, j'ai déjà une salle de sport</span></label>
-          <label class="choice"><input type="radio" name="situation" value="J'ai un projet d'ouverture"><span>Non, mais j'ai un projet d'ouverture</span></label>
-          <label class="choice"><input type="radio" name="situation" value="J'ai juste une idée pour le moment"><span>J'ai juste une idée pour le moment</span></label>
-        </fieldset>
-        <fieldset class="wizard__step" data-step="2">
-          <legend>Parlez-nous de votre projet</legend>
-          <label class="field"><span>Budget estimé</span><input type="text" name="budget" placeholder="Ex : 500 000 – 1 000 000 €"></label>
-          <label class="field"><span>Description</span><textarea name="projet" rows="4" placeholder="Surface, objectifs, équipements souhaités…"></textarea></label>
-        </fieldset>
-        <fieldset class="wizard__step" data-step="3">
-          <legend>Vos coordonnées</legend>
-          <label class="field"><span>Nom et prénom</span><input type="text" name="nom" autocomplete="name" required></label>
-          <label class="field"><span>Email</span><input type="email" name="email" autocomplete="email" required></label>
-          <label class="field"><span>Téléphone</span><input type="tel" name="tel" autocomplete="tel"></label>
-        </fieldset>
-        <div class="wizard__nav">
-          <button type="button" class="btn btn--ghost" data-prev hidden>← Retour</button>
-          <button type="button" class="btn" data-next>Continuer <span class="btn__arrow">→</span></button>
-          <button type="submit" class="btn" data-submit hidden>Envoyer ma demande <span class="btn__arrow">→</span></button>
-        </div>
-        <p class="wizard__note muted">L'envoi ouvre votre messagerie avec la demande pré-remplie.</p>
-      </form>
     </section>
   </main>
 

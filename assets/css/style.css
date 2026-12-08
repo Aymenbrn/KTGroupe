@@ -636,3 +636,15 @@ body.is-loading .nav { opacity: 0; }
 .book__ctas { display: flex; flex-wrap: wrap; gap: .6rem; margin-top: 1.2rem; }
 .book__ctas .btn { --h: 2.9rem; padding: 0 1.25rem; font-size: .88rem; }
 @media (max-width: 480px) { .book__body { padding: 1.2rem 1.25rem 1.35rem; } .book__ctas .btn { flex: 1; justify-content: center; } }
+
+/* Fiche contact et book côte à côte, sous le titre et le formulaire */
+.contact__cards { grid-column: 1 / -1; display: grid; grid-template-columns: minmax(0, 30rem) minmax(0, 30rem); gap: 1.5rem; align-items: stretch; }
+.contact__cards .vcard, .contact__cards .book { margin-top: 0; max-width: none; }
+.contact__cards .book { display: flex; flex-direction: column; }
+.contact__cards .book__cover { aspect-ratio: auto; flex: 1 1 9rem; min-height: 9rem; }
+@media (max-width: 900px) {
+  .contact__cards { grid-template-columns: 1fr; order: 1; }
+  .contact .wizard { order: 2; }
+  .contact__cards .book__cover { aspect-ratio: 900 / 637; flex: none; }
+}
+.contact { row-gap: clamp(2.5rem, 4vw, 4rem); }
