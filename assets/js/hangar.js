@@ -450,6 +450,40 @@
   resize();
   addEventListener('resize', () => { resize(); draw(); });
 
+  /* ---------- Séquence photo (si présente) ----------
+     <section data-build data-frames="180" data-frames-src="assets/img/hangar/f_{n}.webp">
+     {n} est remplacé par le numéro sur 4 chiffres (0001…). Sans ces attributs, la scène dessinée est utilisée. */
+  const nFrames = +section.dataset.frames || 0;
+  const seqImgs = [];
+  let seqReady = false;
+  if (nFrames) {
+    const src = i => section.dataset.framesSrc.replace('{n}', String(i + 1).padStart(4, '0'));
+    const order = [];
+    // ordre de chargement : grossier puis fin, pour pouvoir scroller vite
+    for (let step = 16; step >= 1; step = step / 2 | 0) { for (let i = 0; i < nFrames; i += step) if (!order.includes(i)) order.push(i); if (step === 1) break; }
+    let loadedFirst = false;
+    order.forEach(i => {
+      const im = new Image();
+      im.decoding = 'async';
+      im.onload = () => { seqImgs[i] = im; if (!loadedFirst && i === 0) { loadedFirst = true; seqReady = true; draw(); } };
+      im.src = src(i);
+    });
+  }
+  function nearestFrame(i) {
+    if (seqImgs[i]) return seqImgs[i];
+    for (let d = 1; d < nFrames; d++) { if (seqImgs[i - d]) return seqImgs[i - d]; if (seqImgs[i + d]) return seqImgs[i + d]; }
+    return null;
+  }
+  function renderSeq(p) {
+    const im = nearestFrame(Math.min(nFrames - 1, Math.round(p * (nFrames - 1))));
+    if (!im) return false;
+    const s = Math.max(w / im.naturalWidth, h / im.naturalHeight) * (1.04 + .02 * Math.abs(smx));
+    const dw = im.naturalWidth * s, dh = im.naturalHeight * s;
+    ctx.globalAlpha = 1; ctx.globalCompositeOperation = 'source-over';
+    ctx.drawImage(im, (w - dw) / 2 - smx * w * .01, (h - dh) / 2 + smy * h * .01, dw, dh);
+    return true;
+  }
+
   /* ---------- Textes ---------- */
   const steps = [...section.querySelectorAll('[data-step]')].map(el => ({ el, a: +el.dataset.from, b: +el.dataset.to }));
   const intro = section.querySelector('[data-build-intro]');
@@ -482,7 +516,7 @@
 
   /* ---------- Boucle ---------- */
   let target = 0, cur = 0, running = false, visible = true;
-  const draw = () => { render(cur); ui(cur); };
+  const draw = () => { if (!(seqReady && renderSeq(cur))) render(cur); ui(cur); };
   function loop(t) {
     time = t / 1000;
     cur += (target - cur) * .12;
