@@ -58,34 +58,77 @@
 
   <main id="top">
 
-    <!-- HERO -->
-    <section class="hero">
-      <div class="hero__media" data-hero-carousel>
-        <div class="hero__track" data-hero-img>
-          <img src="assets/img/hero-salle.jpg" alt="Salle de sport équipée réalisée par KT Groupe" class="hero__slide is-active">
-          <img src="https://ktgroupefr.com/lovable-uploads/realisations/gym-after-1.jpg" alt="Salle Fitness Park réalisée par KT Groupe" class="hero__slide" loading="lazy">
-          <img src="https://ktgroupefr.com/lovable-uploads/realisations/gym-after-2.jpg" alt="Salle verte design réalisée par KT Groupe" class="hero__slide" loading="lazy">
-          <img src="https://ktgroupefr.com/lovable-uploads/realisations/gym-after-3.jpg" alt="Salle de musculation réalisée par KT Groupe" class="hero__slide" loading="lazy">
-          <img src="https://ktgroupefr.com/lovable-uploads/realisations/gym-after-4.jpg" alt="Salle équipée réalisée par KT Groupe" class="hero__slide" loading="lazy">
-        </div>
-      </div>
-      <div class="hero__shade"></div>
-      <div class="hero__content">
-        <p class="eyebrow" data-reveal>Spécialiste des travaux de salles de sport · depuis plus de 10 ans</p>
-        <h1 class="hero__title">
-          <span class="line"><span>Votre salle de sport,</span></span>
-          <span class="line"><span class="accent">c'est aussi la nôtre.</span></span>
-        </h1>
-        <div class="hero__bottom">
-          <p class="hero__lead" data-reveal>Nous réalisons vos projets avec exigence, une transparence totale et un système optimisé (fournisseurs, fournitures…). Vous n'avez pas juste un prestataire : vous gagnez un partenaire qui porte le projet avec vous, jusqu'à l'ouverture.</p>
-          <div class="hero__ctas" data-reveal>
-            <a href="#contact" class="btn" data-cursor="Go">Démarrez votre projet <span class="btn__arrow">→</span></a>
-            <a href="#realisations" class="btn btn--ghost">Voir nos réalisations</a>
+    <!-- HERO IMMERSIF : du hangar abandonné à la salle de sport -->
+    <section class="build" data-build aria-labelledby="build-title">
+      <div class="build__stage">
+        <canvas class="build__canvas" aria-hidden="true"></canvas>
+        <div class="build__shade" aria-hidden="true"></div>
+
+        <div class="build__intro" data-build-intro>
+          <p class="eyebrow" data-reveal>Spécialiste des travaux de salles de sport · depuis plus de 10 ans</p>
+          <h1 class="hero__title" id="build-title">
+            <span class="line"><span>Votre salle de sport,</span></span>
+            <span class="line"><span class="accent">c'est aussi la nôtre.</span></span>
+          </h1>
+          <div class="hero__bottom">
+            <p class="hero__lead" data-reveal>Nous réalisons vos projets avec exigence, une transparence totale et un système optimisé (fournisseurs, fournitures…). Vous n'avez pas juste un prestataire : vous gagnez un partenaire qui porte le projet avec vous, jusqu'à l'ouverture.</p>
+            <div class="hero__ctas" data-reveal>
+              <a href="#contact" class="btn" data-cursor="Go">Démarrez votre projet <span class="btn__arrow">→</span></a>
+              <a href="#realisations" class="btn btn--ghost">Voir nos réalisations</a>
+            </div>
           </div>
         </div>
+
+        <div class="build__steps">
+          <article class="build__step" data-step data-from=".1" data-to=".24">
+            <span class="build__num">01</span>
+            <div>
+              <p class="eyebrow">L'existant</p>
+              <h2>Un hangar à l'abandon.</h2>
+              <p>Charpente rouillée, toiture percée, sol fissuré. Là où d'autres voient une ruine, nous voyons 2 400 m² de potentiel.</p>
+            </div>
+          </article>
+          <article class="build__step" data-step data-from=".26" data-to=".49">
+            <span class="build__num">02</span>
+            <div>
+              <p class="eyebrow">Le chantier</p>
+              <h2>On démolit, on renforce, on referme.</h2>
+              <p>Curage, reprise de la structure, toiture neuve, réseaux et mise aux normes ERP. Un seul interlocuteur pilote tous les corps de métier.</p>
+            </div>
+          </article>
+          <article class="build__step" data-step data-from=".51" data-to=".72">
+            <span class="build__num">03</span>
+            <div>
+              <p class="eyebrow">Les finitions</p>
+              <h2>Sols, lumière, ambiance.</h2>
+              <p>Sols techniques par zone, piste turf, éclairage LED scénarisé, acoustique et traitement d'air : chaque détail sert l'expérience de vos adhérents.</p>
+            </div>
+          </article>
+          <article class="build__step build__step--final" data-step data-from=".76" data-to="1">
+            <span class="build__num">04</span>
+            <div>
+              <p class="eyebrow">L'ouverture</p>
+              <h2>Votre salle est prête. <span class="accent">Clé en main.</span></h2>
+              <p>Cardio, force, cycling, fight : livrée dans les délais et le budget annoncés, en 3 à 6 mois.</p>
+              <a href="#contact" class="btn" data-cursor="Go">Lancer mon projet <span class="btn__arrow">→</span></a>
+            </div>
+          </article>
+        </div>
+
+        <aside class="build__hud" aria-hidden="true">
+          <div class="build__day"><small>Jour</small><b data-build-day>000</b></div>
+          <div class="build__phase" data-build-phase>Existant</div>
+        </aside>
+
+        <ol class="build__rail" aria-hidden="true">
+          <li data-rail><span>01</span>Existant</li>
+          <li data-rail><span>02</span>Chantier</li>
+          <li data-rail><span>03</span>Finitions</li>
+          <li data-rail><span>04</span>Ouverture</li>
+          <i class="build__bar"><b data-build-bar></b></i>
+        </ol>
+
       </div>
-      <div class="hero__dots" role="tablist" aria-label="Photos de salles"><button type="button" class="hero__dot is-active" aria-label="Image 1"></button><button type="button" class="hero__dot" aria-label="Image 2"></button><button type="button" class="hero__dot" aria-label="Image 3"></button><button type="button" class="hero__dot" aria-label="Image 4"></button><button type="button" class="hero__dot" aria-label="Image 5"></button></div>
-      <div class="hero__scroll" aria-hidden="true"><span>Scroll</span><i></i></div>
     </section>
 
     <!-- BANDEAU -->
@@ -396,6 +439,7 @@
   <script src="assets/vendor/lenis.min.js"></script>
   <script src="assets/vendor/gsap.min.js"></script>
   <script src="assets/vendor/ScrollTrigger.min.js"></script>
+  <script src="assets/js/hangar.js"></script>
   <script src="assets/js/main.js"></script>
 </body>
 </html>

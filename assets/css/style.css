@@ -205,7 +205,7 @@ body.is-loading .nav { opacity: 0; }
   line-height: .9; letter-spacing: 0; margin: .25rem 0 clamp(1rem, 3.5vh, 2.25rem);
   white-space: nowrap;
 }
-.hero .eyebrow { margin-bottom: clamp(.5rem, 2vh, 1.25rem); }
+.build__intro .eyebrow { margin-bottom: clamp(.5rem, 2vh, 1.25rem); }
 .hero__title .line { padding-top: .14em; margin-top: -.14em; }
 .hero__title .line > span { padding-top: .14em; margin-top: -.14em; }
 .line { display: block; overflow: hidden; padding: .14em 0 .04em; margin-top: -.14em; }
@@ -221,10 +221,79 @@ body.is-loading .nav { opacity: 0; }
 @media (max-width: 900px) {
   .hero__bottom { grid-template-columns: 1fr; gap: 1.25rem; }
   .hero__title { font-size: min(10.5vw, 13vh); }
-  .hero .eyebrow { font-size: .62rem; letter-spacing: .14em; }
-  .hero .eyebrow::before { width: 1.25rem; }
+  .build__intro .eyebrow { font-size: .62rem; letter-spacing: .14em; }
+  .build__intro .eyebrow::before { width: 1.25rem; }
   .hero__ctas .btn { --h: 3rem; padding: 0 1.2rem; font-size: .85rem; }
   .hero__scroll { display: none; }
+}
+
+/* ---------- Hero immersif : hangar → salle de sport ---------- */
+.build { position: relative; background: var(--bg); }
+.build__stage { position: relative; height: 100vh; height: 100svh; min-height: 520px; overflow: hidden; }
+.build__canvas { position: absolute; inset: 0; width: 100%; height: 100%; display: block; }
+.build__shade {
+  position: absolute; inset: 0; pointer-events: none;
+  background:
+    linear-gradient(180deg, rgba(7,9,14,.55) 0%, transparent 22%, transparent 55%, rgba(7,9,14,.85) 88%, var(--bg) 100%),
+    radial-gradient(120% 90% at 50% 45%, transparent 55%, rgba(7,9,14,.75) 100%);
+}
+.build__intro { position: absolute; inset: auto 0 0 0; z-index: 2; padding: 6rem var(--pad) clamp(1.75rem, 5vh, 4rem); will-change: opacity, transform; }
+.build__intro::before { content: ""; position: absolute; inset: -30% 0 0; z-index: -1; background: linear-gradient(180deg, transparent, rgba(7,9,14,.78) 45%, rgba(7,9,14,.92)); pointer-events: none; }
+
+.build__steps { position: absolute; z-index: 2; left: var(--pad); bottom: clamp(2rem, 8vh, 5rem); width: min(32rem, calc(100% - 2 * var(--pad) - 4rem)); }
+.build__step {
+  position: absolute; left: 0; bottom: 0; width: 100%;
+  display: grid; grid-template-columns: auto 1fr; gap: 1.25rem; align-items: start;
+  padding: 1.6rem 1.75rem; border: 1px solid var(--line); border-radius: 18px;
+  background: linear-gradient(160deg, rgba(18,24,35,.72), rgba(7,9,14,.62));
+  -webkit-backdrop-filter: blur(14px) saturate(1.2); backdrop-filter: blur(14px) saturate(1.2);
+  opacity: 0; visibility: hidden; will-change: opacity, transform;
+}
+.build__num { font-family: var(--display); font-size: 3.4rem; line-height: .85; background: var(--grad); -webkit-background-clip: text; background-clip: text; color: transparent; }
+.build__step .eyebrow { margin-bottom: .6rem; }
+.build__step h2 { font-family: var(--display); font-size: clamp(2rem, 3.4vw, 3.1rem); line-height: .95; letter-spacing: .01em; margin-bottom: .75rem; }
+.build__step p:not(.eyebrow) { color: #cfd3da; font-size: .98rem; }
+.build__step .btn { margin-top: 1.25rem; }
+
+.build__hud { position: absolute; z-index: 2; top: clamp(5.5rem, 13vh, 7.5rem); right: var(--pad); text-align: right; font-variant-numeric: tabular-nums; }
+.build__day { display: flex; align-items: baseline; justify-content: flex-end; gap: .5rem; }
+.build__day small { font-size: .7rem; letter-spacing: .3em; text-transform: uppercase; color: var(--muted); }
+.build__day b { font-family: var(--display); font-weight: 400; font-size: clamp(2.6rem, 5vw, 4.2rem); line-height: 1; color: var(--text); }
+.build__phase { font-size: .72rem; letter-spacing: .3em; text-transform: uppercase; color: var(--amber); font-weight: 600; }
+
+.build__rail { position: absolute; z-index: 2; right: var(--pad); top: 50%; transform: translateY(-50%); list-style: none; margin: 0; padding: 0 1.4rem 0 0; display: grid; gap: 1.6rem; text-align: right; }
+.build__rail li { font-size: .7rem; letter-spacing: .22em; text-transform: uppercase; color: rgba(243,239,232,.35); transition: color .5s var(--ease); }
+.build__rail li span { display: block; font-family: var(--display); font-size: 1.4rem; letter-spacing: .04em; line-height: 1; }
+.build__rail li.is-done { color: rgba(243,239,232,.6); }
+.build__rail li.is-active { color: var(--text); }
+.build__rail li.is-active span { color: var(--amber); }
+.build__bar { position: absolute; right: 0; top: 0; bottom: 0; width: 2px; background: var(--line); border-radius: 2px; overflow: hidden; }
+.build__bar b { position: absolute; inset: 0; background: var(--grad); transform-origin: top; transform: scaleY(0); }
+
+/* version statique (mouvements réduits) */
+.build.is-static .build__stage { height: auto; min-height: 100svh; display: flex; flex-direction: column; justify-content: flex-end; }
+.build.is-static .build__canvas { position: absolute; }
+.build.is-static .build__intro { position: relative; }
+.build.is-static .build__steps { position: relative; left: auto; bottom: auto; width: auto; display: grid; gap: 1rem; padding: 0 var(--pad) 3rem; grid-template-columns: repeat(auto-fit, minmax(19rem, 1fr)); }
+.build.is-static .build__step h2 { font-size: clamp(1.8rem, 2.4vw, 2.4rem); }
+.build.is-static .build__step { position: relative; opacity: 1 !important; visibility: visible !important; transform: none !important; }
+.build.is-static .build__hud, .build.is-static .build__rail { display: none; }
+
+@media (max-width: 900px) {
+  .build__rail { display: none; }
+  .build__steps { width: auto; right: var(--pad); bottom: 5.25rem; }
+  .build__step { padding: 1.2rem 1.25rem; gap: .9rem; border-radius: 14px; }
+  .build__num { font-size: 2.6rem; }
+  .build__step h2 { font-size: 1.9rem; }
+  .build__step p:not(.eyebrow) { font-size: .86rem; line-height: 1.5; }
+  .build__step .btn { display: none; }
+  .build__hud { top: 5.2rem; }
+  .build__intro .hero__ctas .btn { --h: 3rem; padding: 0 1.2rem; font-size: .85rem; }
+}
+@media (max-width: 480px) {
+  .build__intro { padding-top: 5rem; }
+  .build__intro .hero__ctas { flex-direction: column; align-items: stretch; }
+  .build__intro .hero__ctas .btn { width: 100%; }
 }
 
 /* ---------- Bandeau ---------- */
