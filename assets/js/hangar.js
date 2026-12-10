@@ -703,8 +703,8 @@
     const idx = clamp(Math.round(st - .1) - 1, 0, rail.length - 1);
     rail.forEach((r, i) => { r.classList.toggle('is-active', i === idx); r.classList.toggle('is-done', i < idx); });
     if (bar) bar.style.transform = `scaleY(${p})`;
-    // compteur : jour 0 au hangar vide (arrêt 1), jour 120 à l'ouverture (arrêt 4)
-    if (day) day.textContent = String(Math.round(clamp((st - 1) / 3) * 120)).padStart(3, '0');
+    // compteur : jour 0 au hangar vide (arrêt 1), jour 120 à l'ouverture (avant-dernier arrêt)
+    if (day) day.textContent = String(Math.round(clamp((st - 1) / Math.max(1, last - 2)) * 120)).padStart(3, '0');
     if (phaseLabel && rail[idx]) phaseLabel.textContent = rail[idx].dataset.label || '';
   }
 

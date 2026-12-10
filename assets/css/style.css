@@ -262,7 +262,7 @@ body.is-loading .nav { opacity: 0; }
 .build__tag { margin-top: .6rem; display: inline-block; padding: .35rem .7rem; border: 1px solid var(--line); border-radius: 99px; font-size: .66rem; letter-spacing: .14em; text-transform: uppercase; color: #cfd3da; background: rgba(7,9,14,.55); -webkit-backdrop-filter: blur(8px); backdrop-filter: blur(8px); }
 .build__phase { font-size: .72rem; letter-spacing: .3em; text-transform: uppercase; color: var(--amber); font-weight: 600; }
 
-.build__rail { position: absolute; z-index: 2; right: var(--pad); top: 50%; transform: translateY(-50%); list-style: none; margin: 0; padding: 0 1.4rem 0 0; display: grid; gap: 1.6rem; text-align: right; }
+.build__rail { position: absolute; z-index: 2; right: var(--pad); top: 50%; transform: translateY(-50%); list-style: none; margin: 0; padding: 0 1.4rem 0 0; display: grid; gap: 1.05rem; text-align: right; }
 .build__rail li { font-size: .7rem; letter-spacing: .22em; text-transform: uppercase; color: rgba(243,239,232,.35); transition: color .5s var(--ease); }
 .build__rail li span { display: block; font-family: var(--display); font-size: 1.4rem; letter-spacing: .04em; line-height: 1; }
 .build__rail li.is-done { color: rgba(243,239,232,.6); }
