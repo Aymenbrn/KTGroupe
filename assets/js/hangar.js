@@ -557,30 +557,62 @@
   }
 
   /* ---------- Vidéo 1080p pilotée par le scroll ----------
-     data-video-hd / data-video-sd : MP4 encodés avec une image clé toutes les 8 images,
-     ce qui rend le déplacement dans la vidéo quasi instantané. Téléchargée entièrement
-     (blob) pour que chaque position soit disponible sans requête réseau. */
-  const vSrc = matchMedia('(max-width: 900px), (max-height: 600px)').matches || (navigator.connection && navigator.connection.saveData)
-    ? section.dataset.videoSd : section.dataset.videoHd;
-  let video = null, videoReady = false;
-  if (vSrc && !reduce) {
-    if (nFrames) loadFrames(4);
-    const fail = () => { video = null; videoReady = false; if (nFrames) loadFrames(1); };
-    fetch(vSrc).then(r => { if (!r.ok) throw 0; return r.blob(); }).then(blob => {
+     Plutôt que de sauter d'image en image (saccadé), la vidéo est LUE normalement
+     jusqu'à la position demandée par le scroll, à vitesse plafonnée (1×) et qui ralentit
+     à l'approche : le mouvement reste fluide et posé même si on scrolle vite.
+     Pour remonter, une copie inversée de la vidéo est lue dans l'autre sens.
+     data-video-hd / data-video-sd (+ « -inverse » chargée ensuite). */
+  const small = matchMedia('(max-width: 900px), (max-height: 600px)').matches || (navigator.connection && navigator.connection.saveData);
+  const vSrc = small ? section.dataset.videoSd : section.dataset.videoHd;
+  let vf = null, vr = null, shown = null, pending = null, videoReady = false;
+  function mkVideo(src, ok, ko) {
+    fetch(src).then(r => { if (!r.ok) throw 0; return r.blob(); }).then(blob => {
       const v = document.createElement('video');
       v.muted = true; v.playsInline = true; v.preload = 'auto';
       v.setAttribute('muted', ''); v.setAttribute('playsinline', '');
-      v.addEventListener('error', fail, { once: true });
+      v.addEventListener('error', ko, { once: true });
       v.addEventListener('loadeddata', () => {
         // iOS ne décode qu'après un premier play()
         const pr = v.play(); if (pr && pr.then) pr.then(() => v.pause()).catch(() => {}); else v.pause();
-        video = v; videoReady = true; play();
+        ok(v);
       }, { once: true });
-      v.addEventListener('seeked', () => { if (!running) draw(); });
       v.src = URL.createObjectURL(blob);
       v.load();
-    }).catch(fail);
+    }).catch(ko);
+  }
+  if (vSrc && !reduce) {
+    if (nFrames) loadFrames(4);
+    mkVideo(vSrc, v => {
+      vf = shown = v; videoReady = true; play();
+      mkVideo(vSrc.replace(/\.mp4$/, '-inverse.mp4'), r => { vr = r; }, () => {});
+    }, () => { videoReady = false; if (nFrames) loadFrames(1); });
   } else if (nFrames) loadFrames(1);
+
+  const vTime = () => shown === vr ? Math.max(0, vr.duration - vr.currentTime) : vf.currentTime;
+  let lastRate = 0;
+  function driveVideo(t) {
+    if (pending) return; // on attend que l'autre sens soit calé
+    const T = vTime(), diff = t - T;
+    if (Math.abs(diff) < .03) { if (!shown.paused) shown.pause(); return; }
+    const fwd = diff > 0;
+    if (!fwd && !vr) { // copie inversée pas encore là : recul par petits pas
+      if (!vf.paused) vf.pause();
+      if (!vf.seeking) vf.currentTime = Math.max(t, T - .05);
+      return;
+    }
+    const want = fwd ? vf : vr;
+    if (want !== shown) {
+      shown.pause();
+      pending = want;
+      want.addEventListener('seeked', () => { shown = want; pending = null; }, { once: true });
+      want.currentTime = want === vr ? Math.max(0, vr.duration - T) : T;
+      return;
+    }
+    // vitesse : 1× au maximum, ralentit en douceur sur la dernière seconde
+    const rate = Math.round(clamp(Math.abs(diff), .3, 1) * 20) / 20;
+    if (rate !== lastRate) { want.playbackRate = rate; lastRate = rate; }
+    if (want.paused) { const pr = want.play(); if (pr && pr.catch) pr.catch(() => {}); }
+  }
 
   function nearestFrame(i) {
     if (seqImgs[i]) return seqImgs[i];
@@ -599,6 +631,13 @@
     for (const [a, b, f0, f1] of SEQ) if (p <= b) return lerp(f0, f1, easeIO(clamp((p - a) / (b - a))));
     return 1;
   }
+  // inverse de seqPos : position du scroll qui correspond à l'image affichée
+  const easeInv = y => y < .5 ? Math.sqrt(y / 2) : 1 - Math.sqrt(2 * (1 - y)) / 2;
+  function seqInv(pos, p) {
+    if (Math.abs(seqPos(p) - pos) < .006) return p; // déjà calé
+    for (const [a, b, f0, f1] of SEQ) if (f1 > f0 && pos >= f0 - 1e-6 && pos <= f1 + 1e-6) return a + (b - a) * easeInv(clamp((pos - f0) / (f1 - f0)));
+    return p;
+  }
   function cover(src, sw, sh, alpha) {
     const zoom = 1.03 + .05 * cur + .015 * Math.abs(smx);
     const s = Math.max(w / sw, h / sh) * zoom;
@@ -609,10 +648,9 @@
   function renderSeq(p) {
     const pos = seqPos(p);
     ctx.globalCompositeOperation = 'source-over';
-    if (videoReady && video.readyState >= 2) {
-      const t = Math.min(video.duration - .05, pos * video.duration);
-      if (!video.seeking && Math.abs(video.currentTime - t) > .02) video.currentTime = t;
-      cover(video, video.videoWidth, video.videoHeight, 1);
+    if (videoReady && shown.readyState >= 2) {
+      driveVideo(Math.min(vf.duration - .04, pos * vf.duration));
+      cover(shown, shown.videoWidth, shown.videoHeight, 1);
     } else {
       // images : fondu entre les deux images voisines pour lisser
       const f = pos * (nFrames - 1), i0 = Math.floor(f), i1 = Math.min(nFrames - 1, i0 + 1);
@@ -663,11 +701,12 @@
   let target = 0, cur = 0, running = false, visible = true;
   const draw = () => {
     if (!((seqReady || videoReady) && renderSeq(cur))) renderMix(cur);
-    ui(cur);
+    // les textes suivent l'image réellement affichée (la vidéo peut être en retard sur le scroll)
+    ui(videoReady && shown ? seqInv(vTime() / vf.duration, cur) : cur);
   };
   function loop(t) {
     time = t / 1000;
-    cur += (target - cur) * .1;
+    cur += (target - cur) * .08;
     if (Math.abs(target - cur) < .0004) cur = target;
     smx += (mx - smx) * .05; smy += (my - smy) * .05;
     draw();
@@ -693,7 +732,7 @@
   ScrollTrigger.create({
     trigger: section,
     start: 'top top',
-    end: () => '+=' + innerHeight * (mobile ? 4.5 : 5.5),
+    end: () => '+=' + innerHeight * (mobile ? 7 : 9),
     pin: section.querySelector('.build__stage'),
     pinSpacing: true,
     onUpdate: st => { target = st.progress; play(); }
