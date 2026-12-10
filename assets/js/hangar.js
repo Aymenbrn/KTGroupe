@@ -608,8 +608,8 @@
       want.currentTime = want === vr ? Math.max(0, vr.duration - T) : T;
       return;
     }
-    // vitesse : 1× au maximum, ralentit en douceur sur la dernière seconde
-    const rate = Math.round(clamp(Math.abs(diff), .3, 1) * 20) / 20;
+    // vitesse : jusqu'à 2,5× pour suivre le scroll, ralentit en douceur à l'arrivée
+    const rate = Math.round(clamp(Math.abs(diff) * 1.5, .5, 2.5) * 20) / 20;
     if (rate !== lastRate) { want.playbackRate = rate; lastRate = rate; }
     if (want.paused) { const pr = want.play(); if (pr && pr.catch) pr.catch(() => {}); }
   }
@@ -623,8 +623,8 @@
   // Comme sur un site « scrollytelling », l'image bouge presque tout le temps :
   // de courtes respirations sur chaque étape, puis la transition suivante.
   const SEQ = [ // [début scroll, fin scroll, position de début (fraction), position de fin]
-    [0, .06, 0, 0], [.06, .3, 0, 1 / 3], [.3, .35, 1 / 3, 1 / 3], [.35, .6, 1 / 3, 2 / 3],
-    [.6, .65, 2 / 3, 2 / 3], [.65, .9, 2 / 3, 1], [.9, 1, 1, 1]
+    [0, .08, 0, 0], [.08, .32, 0, 1 / 3], [.32, .4, 1 / 3, 1 / 3], [.4, .64, 1 / 3, 2 / 3],
+    [.64, .72, 2 / 3, 2 / 3], [.72, .94, 2 / 3, 1], [.94, 1, 1, 1]
   ];
   const easeIO = t => t < .5 ? 2 * t * t : 1 - Math.pow(-2 * t + 2, 2) / 2;
   function seqPos(p) {
@@ -690,7 +690,7 @@
       s.el.style.visibility = o < .01 ? 'hidden' : 'visible';
       s.el.classList.toggle('is-on', o > .5);
     });
-    const idx = p < .2 ? 0 : p < .48 ? 1 : p < .78 ? 2 : 3;
+    const idx = p < .2 ? 0 : p < .52 ? 1 : p < .83 ? 2 : 3;
     rail.forEach((r, i) => { r.classList.toggle('is-active', i === idx); r.classList.toggle('is-done', i < idx); });
     if (bar) bar.style.transform = `scaleY(${p})`;
     if (day) day.textContent = String(Math.round(ph(p, .1, .95) * 120)).padStart(3, '0');
@@ -732,7 +732,7 @@
   ScrollTrigger.create({
     trigger: section,
     start: 'top top',
-    end: () => '+=' + innerHeight * (mobile ? 7 : 9),
+    end: () => '+=' + innerHeight * (mobile ? 5 : 6),
     pin: section.querySelector('.build__stage'),
     pinSpacing: true,
     onUpdate: st => { target = st.progress; play(); }
