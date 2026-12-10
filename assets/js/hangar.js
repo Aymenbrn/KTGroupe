@@ -619,24 +619,28 @@
     for (let d = 1; d < nFrames; d++) { if (seqImgs[i - d]) return seqImgs[i - d]; if (seqImgs[i + d]) return seqImgs[i + d]; }
     return null;
   }
-  // Les vidéos sont mises bout à bout (3 transitions de même longueur).
-  // Comme sur un site « scrollytelling », l'image bouge presque tout le temps :
-  // de courtes respirations sur chaque étape, puis la transition suivante.
-  const SEQ = [ // [début scroll, fin scroll, position de début (fraction), position de fin]
-    [0, .08, 0, 0], [.08, .32, 0, 1 / 3], [.32, .4, 1 / 3, 1 / 3], [.4, .64, 1 / 3, 2 / 3],
-    [.64, .72, 2 / 3, 2 / 3], [.72, .94, 2 / 3, 1], [.94, 1, 1, 1]
-  ];
+  /* Étapes : data-stops = instants (en secondes) de la vidéo où l'image marque un arrêt,
+     data-duration = durée totale. Chaque arrêt reçoit un temps de pause (HOLD) et chaque
+     transition une longueur de scroll proportionnelle à sa durée (PER_SEC), en hauteurs d'écran. */
+  const HOLD = .7, PER_SEC = .24;
+  const total = +section.dataset.duration || 1;
+  const stops = (section.dataset.stops || '0,' + total).split(',').map(v => clamp(+v / total));
+  const SEQ = []; // [début scroll, fin scroll, position de début (fraction), position de fin]
+  let units = 0;
+  stops.forEach((f, i) => {
+    SEQ.push([units, units += HOLD * (i === 0 ? .6 : 1), f, f]);
+    if (i < stops.length - 1) SEQ.push([units, units += (stops[i + 1] - f) * total * PER_SEC, f, stops[i + 1]]);
+  });
+  SEQ.forEach(r => { r[0] /= units; r[1] /= units; });
   const easeIO = t => t < .5 ? 2 * t * t : 1 - Math.pow(-2 * t + 2, 2) / 2;
   function seqPos(p) {
-    for (const [a, b, f0, f1] of SEQ) if (p <= b) return lerp(f0, f1, easeIO(clamp((p - a) / (b - a))));
+    for (const [a, b, f0, f1] of SEQ) if (p <= b) return f1 === f0 ? f0 : lerp(f0, f1, easeIO(clamp((p - a) / (b - a))));
     return 1;
   }
-  // inverse de seqPos : position du scroll qui correspond à l'image affichée
-  const easeInv = y => y < .5 ? Math.sqrt(y / 2) : 1 - Math.sqrt(2 * (1 - y)) / 2;
-  function seqInv(pos, p) {
-    if (Math.abs(seqPos(p) - pos) < .006) return p; // déjà calé
-    for (const [a, b, f0, f1] of SEQ) if (f1 > f0 && pos >= f0 - 1e-6 && pos <= f1 + 1e-6) return a + (b - a) * easeInv(clamp((pos - f0) / (f1 - f0)));
-    return p;
+  // position affichée → numéro d'étape continu (0 = premier arrêt, 1 = deuxième…)
+  function stagePos(pos) {
+    for (let i = 0; i < stops.length - 1; i++) if (pos <= stops[i + 1]) return i + clamp((pos - stops[i]) / (stops[i + 1] - stops[i] || 1));
+    return stops.length - 1;
   }
   function cover(src, sw, sh, alpha) {
     const zoom = 1.03 + .05 * cur + .015 * Math.abs(smx);
@@ -647,10 +651,12 @@
   }
   function renderSeq(p) {
     const pos = seqPos(p);
+    shownPos = pos;
     ctx.globalCompositeOperation = 'source-over';
     if (videoReady && shown.readyState >= 2) {
       driveVideo(Math.min(vf.duration - .04, pos * vf.duration));
       cover(shown, shown.videoWidth, shown.videoHeight, 1);
+      shownPos = vTime() / vf.duration;
     } else {
       // images : fondu entre les deux images voisines pour lisser
       const f = pos * (nFrames - 1), i0 = Math.floor(f), i1 = Math.min(nFrames - 1, i0 + 1);
@@ -667,42 +673,46 @@
     return true;
   }
 
-  /* ---------- Textes ---------- */
-  const steps = [...section.querySelectorAll('[data-step]')].map(el => ({ el, a: +el.dataset.from, b: +el.dataset.to }));
+  /* ---------- Textes ----------
+     Chaque carte porte data-at = numéro de l'arrêt où elle s'affiche. Les textes suivent
+     l'image réellement affichée (la vidéo peut être un peu en retard sur le scroll). */
+  let shownPos = 0;
+  const steps = [...section.querySelectorAll('[data-step]')].map(el => ({ el, at: +el.dataset.at }));
   const intro = section.querySelector('[data-build-intro]');
   const rail = [...section.querySelectorAll('[data-rail]')];
   const bar = section.querySelector('[data-build-bar]');
   const day = section.querySelector('[data-build-day]');
   const phaseLabel = section.querySelector('[data-build-phase]');
-  const phases = ['Existant', 'Chantier', 'Finitions', 'Ouverture'];
+  const last = stops.length - 1;
 
   function ui(p) {
+    const st = stagePos(shownPos);
     if (intro) {
-      const o = 1 - ph(p, .02, .1);
+      const o = 1 - clamp((st - .08) / .25);
       intro.style.opacity = o; intro.style.transform = `translate3d(0, ${-60 * (1 - o)}px, 0)`;
       intro.style.visibility = o < .01 ? 'hidden' : 'visible';
     }
     steps.forEach(s => {
-      const fin = s.b >= 1;
-      const o = Math.min(ph(p, s.a, s.a + .05), fin ? 1 : 1 - ph(p, s.b - .05, s.b));
+      const d = st - s.at;
+      const o = s.at >= last ? clamp((d + .45) / .2) : Math.min(clamp((d + .45) / .2), clamp((.5 - d) / .2));
       s.el.style.opacity = o;
       s.el.style.transform = `translate3d(0, ${(1 - o) * 40}px, 0)`;
       s.el.style.visibility = o < .01 ? 'hidden' : 'visible';
       s.el.classList.toggle('is-on', o > .5);
     });
-    const idx = p < .2 ? 0 : p < .52 ? 1 : p < .83 ? 2 : 3;
+    const idx = clamp(Math.round(st - .1) - 1, 0, rail.length - 1);
     rail.forEach((r, i) => { r.classList.toggle('is-active', i === idx); r.classList.toggle('is-done', i < idx); });
     if (bar) bar.style.transform = `scaleY(${p})`;
-    if (day) day.textContent = String(Math.round(ph(p, .1, .95) * 120)).padStart(3, '0');
-    if (phaseLabel) phaseLabel.textContent = phases[idx];
+    // compteur : jour 0 au hangar vide (arrêt 1), jour 120 à l'ouverture (arrêt 4)
+    if (day) day.textContent = String(Math.round(clamp((st - 1) / 3) * 120)).padStart(3, '0');
+    if (phaseLabel && rail[idx]) phaseLabel.textContent = rail[idx].dataset.label || '';
   }
 
   /* ---------- Boucle ---------- */
   let target = 0, cur = 0, running = false, visible = true;
   const draw = () => {
-    if (!((seqReady || videoReady) && renderSeq(cur))) renderMix(cur);
-    // les textes suivent l'image réellement affichée (la vidéo peut être en retard sur le scroll)
-    ui(videoReady && shown ? seqInv(vTime() / vf.duration, cur) : cur);
+    if (!((seqReady || videoReady) && renderSeq(cur))) { renderMix(cur); shownPos = cur; }
+    ui(cur);
   };
   function loop(t) {
     time = t / 1000;
@@ -732,7 +742,7 @@
   ScrollTrigger.create({
     trigger: section,
     start: 'top top',
-    end: () => '+=' + innerHeight * (mobile ? 5 : 6),
+    end: () => '+=' + innerHeight * units * (mobile ? .85 : 1),
     pin: section.querySelector('.build__stage'),
     pinSpacing: true,
     onUpdate: st => { target = st.progress; play(); }
@@ -741,5 +751,5 @@
   new IntersectionObserver(([en]) => { visible = en.isIntersecting; if (visible) play(); }).observe(section);
   play();
 
-  window.KTHangar = { render: p => { target = p; play(); }, get mode() { return videoReady ? 'video' : seqReady ? 'images' : 'dessin'; } };
+  window.KTHangar = { units, render: p => { target = p; play(); }, get mode() { return videoReady ? 'video' : seqReady ? 'images' : 'dessin'; } };
 })();
