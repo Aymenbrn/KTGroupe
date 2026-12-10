@@ -481,46 +481,46 @@
   }
   const tagEl = section.querySelector('[data-build-tag]');
   let lastTag = '';
+  function layer(ph2, alpha, zoom, dark) {
+    if (!ph2 || alpha <= .005) return;
+    drawPhoto(ph2, null, alpha, zoom);
+    if (dark > .005) { ctx.globalAlpha = alpha * dark; ctx.fillStyle = '#05070b'; ctx.fillRect(0, 0, w, h); }
+  }
   function renderMix(p) {
-    const A = photos.avant, B = photos.apres;
+    const A = photos.avant, V = photos.visite, B = photos.apres, C = photos.apres2;
     if (!A && !B) { FILL = LINE = 1; render(p); return; }
-    // dosage photo / dessin selon l'étape
-    const toPlan = ease(ph(p, .16, .3));         // la photo devient un plan
-    const planOut = ease(ph(p, .42, .56));       // puis s'efface derrière le dessin
-    const reveal = ease(ph(p, .72, .88));        // la vraie salle apparaît
-    FILL = lerp(0, 1, ease(ph(p, .26, .54)));
-    LINE = lerp(lerp(.15, .9, ease(ph(p, .04, .16))), 1, toPlan);
-
     ctx.globalAlpha = 1; ctx.globalCompositeOperation = 'source-over';
     ctx.fillStyle = '#07090e'; ctx.fillRect(0, 0, w, h);
-    const zA = 1.02 + ease(ph(p, 0, .5)) * .22;
-    drawPhoto(A, null, 1 - toPlan, zA);
-    drawPhoto(A, A && A.tint, toPlan * (1 - planOut), zA);
+
+    // 1. existant → 2. chantier (visite) → 3. la lumière s'allume → 4. salles livrées
+    const toV = ease(ph(p, .2, .32)), toB = ease(ph(p, .48, .58)), toC = ease(ph(p, .88, .97));
+    const lightsOn = ease(ph(p, .58, .76));
+    // allumage façon néon : quelques à-coups
+    const k = ph(p, .56, .64);
+    const flicker = k > 0 && k < 1 ? (Math.sin(k * 40) > .2 ? .25 : 0) : 0;
+    layer(A, 1 - toV, 1.02 + .2 * ease(ph(p, 0, .34)), .05);
+    layer(V || A, toV * (1 - toB), 1.04 + .14 * ease(ph(p, .2, .58)), .18 + .45 * ease(ph(p, .36, .5)));
+    layer(B, toB * (1 - toC), lerp(1.22, 1.02, ease(ph(p, .5, .9))), clamp(lerp(.88, 0, lightsOn) + flicker));
+    layer(C || B, toC, lerp(1.12, 1.02, ease(ph(p, .88, 1))), 0);
+    // halo chaud quand la lumière arrive
+    if (lightsOn > 0 && lightsOn < 1 && B) {
+      ctx.globalCompositeOperation = 'lighter';
+      drawPhoto(B, null, .35 * Math.sin(Math.PI * lightsOn) * (1 - toC), lerp(1.22, 1.02, ease(ph(p, .5, .9))));
+      ctx.globalCompositeOperation = 'source-over';
+    }
+
+    // le dessin ne reste qu'en légère surcouche (relevé, chantier)
+    FILL = 0;
+    LINE = .14 * ease(ph(p, .04, .16)) * (1 - toV) + .32 * toV * (1 - ease(ph(p, .46, .56)));
     render(p);
 
-    // la salle livrée s'ouvre en arche depuis le point de fuite
-    if (B && reveal > 0) {
-      const rw = lerp(0, Math.max(w, h) * 2.4, reveal);
-      const base = cy + rw * .08;
-      ctx.save();
-      ctx.beginPath();
-      ctx.moveTo(cx - rw / 2, h + 10); ctx.lineTo(cx - rw / 2, base);
-      ctx.ellipse(cx, base, rw / 2, rw * .42, 0, Math.PI, 0);
-      ctx.lineTo(cx + rw / 2, h + 10); ctx.closePath();
-      ctx.clip();
-      drawPhoto(B, null, 1, lerp(1.18, 1.02, ease(ph(p, .72, 1))));
-      ctx.restore();
-      if (reveal < 1) {
-        ctx.globalAlpha = 1 - reveal; ctx.strokeStyle = '#e8a83b'; ctx.lineWidth = 2 * dpr;
-        ctx.shadowColor = '#e8a83b'; ctx.shadowBlur = 18 * dpr;
-        ctx.beginPath(); ctx.moveTo(cx - rw / 2, h + 10); ctx.lineTo(cx - rw / 2, base);
-        ctx.ellipse(cx, base, rw / 2, rw * .42, 0, Math.PI, 0); ctx.lineTo(cx + rw / 2, h + 10); ctx.stroke();
-        ctx.shadowBlur = 0;
-      }
-    }
-    ctx.globalAlpha = 1;
+    // vignette cinéma
+    const vg = ctx.createRadialGradient(cx, h * .5, Math.min(w, h) * .35, cx, h * .5, Math.max(w, h) * .75);
+    vg.addColorStop(0, 'rgba(5,7,11,0)'); vg.addColorStop(1, 'rgba(5,7,11,.55)');
+    ctx.globalAlpha = 1; ctx.fillStyle = vg; ctx.fillRect(0, 0, w, h);
+
     if (tagEl) {
-      const t = p < .2 ? 'Photo réelle · avant travaux' : p < .78 ? 'Plan d’exécution KT' : 'Photo réelle · salle livrée';
+      const t = p < .26 ? 'Photo réelle · avant travaux' : p < .52 ? 'Photo réelle · visite technique' : 'Photo réelle · salle livrée par KT';
       if (t !== lastTag) { tagEl.textContent = t; lastTag = t; }
     }
   }
