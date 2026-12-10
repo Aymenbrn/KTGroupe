@@ -29,12 +29,13 @@ for ((k=1; k<n; k++)); do
   f=${fondus[$((k-1))]:-$FONDU}
   off=$(echo "$off + $d - $f" | bc -l)
   filter+="[$prev][n$k]xfade=transition=fade:duration=$f:offset=$off[x$k];"; prev="x$k"
-  stops+=",$(printf '%.2f' "$(echo "$off + $f / 2" | bc -l)")"
+  # arrêt sur la dernière image nette du plan, juste avant le fondu (pas de double image)
+  stops+=",$(printf '%.2f' "$(echo "$off - 0.05" | bc -l)")"
 done
 filter+="[$prev]format=yuv420p[v]"
 ffmpeg -y -loglevel error "${inputs[@]}" -filter_complex "$filter" -map "[v]" -c:v libx264 -crf 12 -preset slow "$tmp/all.mp4"
 mkdir -p assets/video assets/img/hangar; rm -f assets/img/hangar/f_*.webp
-enc() { ffmpeg -y -loglevel error -i "$tmp/all.mp4" -vf "${3:-}scale=$1:-2:flags=lanczos" -c:v libx264 -preset slower -tune film -crf ${CRF:-25} \
+enc() { ffmpeg -y -loglevel error -i "$tmp/all.mp4" -vf "${3:-}scale=$1:-2:flags=lanczos" -c:v libx264 -preset slower -tune film -crf $( [[ $2 == *-sd* ]] && echo ${CRF_SD:-28} || echo ${CRF:-25} ) \
   -g 8 -keyint_min 8 -sc_threshold 0 -bf 0 -pix_fmt yuv420p -movflags +faststart -an "$2"; }
 enc ${HD:-1920} assets/video/hangar-hd.mp4
 enc ${SD:-1080} assets/video/hangar-sd.mp4

@@ -589,11 +589,12 @@
   } else if (nFrames) loadFrames(1);
 
   const vTime = () => shown === vr ? Math.max(0, vr.duration - vr.currentTime) : vf.currentTime;
-  let lastRate = 0;
+  const SPEED = 1; // vitesse de lecture commune à tous les plans
+  let lastRate = 0, smoothRate = .25;
   function driveVideo(t) {
     if (pending) return; // on attend que l'autre sens soit calé
     const T = vTime(), diff = t - T;
-    if (Math.abs(diff) < .03) { if (!shown.paused) shown.pause(); return; }
+    if (Math.abs(diff) < .03) { if (!shown.paused) shown.pause(); smoothRate = .25; return; }
     const fwd = diff > 0;
     if (!fwd && !vr) { // copie inversée pas encore là : recul par petits pas
       if (!vf.paused) vf.pause();
@@ -602,14 +603,17 @@
     }
     const want = fwd ? vf : vr;
     if (want !== shown) {
-      shown.pause();
+      shown.pause(); smoothRate = .25;
       pending = want;
       want.addEventListener('seeked', () => { shown = want; pending = null; }, { once: true });
       want.currentTime = want === vr ? Math.max(0, vr.duration - T) : T;
       return;
     }
-    // vitesse : jusqu'à 2,5× pour suivre le scroll, ralentit en douceur à l'arrivée
-    const rate = Math.round(clamp(Math.abs(diff) * 1.5, .5, 2.5) * 20) / 20;
+    // vitesse : la même pour tous les plans (vitesse réelle de la vidéo), avec une mise en
+    // route et un freinage progressifs, pour que chaque scène ait le même rythme
+    const desired = SPEED * clamp(Math.abs(diff) / .8, .25, 1);
+    smoothRate += (desired - smoothRate) * .12;
+    const rate = Math.max(.25, Math.round(smoothRate * 20) / 20);
     if (rate !== lastRate) { want.playbackRate = rate; lastRate = rate; }
     if (want.paused) { const pr = want.play(); if (pr && pr.catch) pr.catch(() => {}); }
   }
@@ -622,7 +626,7 @@
   /* Étapes : data-stops = instants (en secondes) de la vidéo où l'image marque un arrêt,
      data-duration = durée totale. Chaque arrêt reçoit un temps de pause (HOLD) et chaque
      transition une longueur de scroll proportionnelle à sa durée (PER_SEC), en hauteurs d'écran. */
-  const HOLD = .7, PER_SEC = .24;
+  const HOLD = .9, PER_SEC = .2;
   const total = +section.dataset.duration || 1;
   const stops = (section.dataset.stops || '0,' + total).split(',').map(v => clamp(+v / total));
   const SEQ = []; // [début scroll, fin scroll, position de début (fraction), position de fin]
