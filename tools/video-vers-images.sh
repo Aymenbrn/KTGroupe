@@ -6,6 +6,6 @@ set -euo pipefail
 out=assets/img/hangar
 mkdir -p "$out"; rm -f "$out"/f_*.webp
 list=$(mktemp); for v in "$@"; do echo "file '$(realpath "$v")'" >> "$list"; done
-ffmpeg -loglevel error -f concat -safe 0 -i "$list" -vf "fps=24,scale=1600:-2" -c:v libwebp -q:v 72 "$out/f_%04d.webp"
+ffmpeg -loglevel error -f concat -safe 0 -i "$list" -an -vf "fps=${FPS:-12},scale=${LARGEUR:-1024}:-2" -c:v libwebp -q:v ${QUALITE:-58} "$out/f_%04d.webp"
 rm "$list"
 echo "$(ls "$out"/f_*.webp | wc -l) images → ajouter data-frames=\"$(ls "$out"/f_*.webp | wc -l)\" data-frames-src=\"assets/img/hangar/f_{n}.webp\" sur la section .build"

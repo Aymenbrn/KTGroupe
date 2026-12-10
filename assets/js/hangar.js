@@ -561,13 +561,29 @@
     for (let d = 1; d < nFrames; d++) { if (seqImgs[i - d]) return seqImgs[i - d]; if (seqImgs[i + d]) return seqImgs[i + d]; }
     return null;
   }
+  // Les vidéos sont mises bout à bout (3 transitions de même longueur).
+  // Le scroll marque une pause sur chaque étape, puis joue la transition suivante.
+  const SEQ = [ // [début scroll, fin scroll, frame de début (fraction), frame de fin]
+    [0, .14, 0, 0], [.14, .3, 0, 1 / 3], [.3, .4, 1 / 3, 1 / 3], [.4, .56, 1 / 3, 2 / 3],
+    [.56, .66, 2 / 3, 2 / 3], [.66, .84, 2 / 3, 1], [.84, 1, 1, 1]
+  ];
+  function seqPos(p) {
+    for (const [a, b, f0, f1] of SEQ) if (p <= b) return lerp(f0, f1, (p - a) / (b - a));
+    return 1;
+  }
   function renderSeq(p) {
-    const im = nearestFrame(Math.min(nFrames - 1, Math.round(p * (nFrames - 1))));
+    const im = nearestFrame(Math.min(nFrames - 1, Math.round(seqPos(p) * (nFrames - 1))));
     if (!im) return false;
-    const s = Math.max(w / im.naturalWidth, h / im.naturalHeight) * (1.04 + .02 * Math.abs(smx));
+    // léger travelling continu pour garder de la vie pendant les pauses
+    const zoom = 1.04 + .06 * p + .015 * Math.abs(smx);
+    const s = Math.max(w / im.naturalWidth, h / im.naturalHeight) * zoom;
     const dw = im.naturalWidth * s, dh = im.naturalHeight * s;
     ctx.globalAlpha = 1; ctx.globalCompositeOperation = 'source-over';
     ctx.drawImage(im, (w - dw) / 2 - smx * w * .01, (h - dh) / 2 + smy * h * .01, dw, dh);
+    const vg = ctx.createRadialGradient(w / 2, h / 2, Math.min(w, h) * .4, w / 2, h / 2, Math.max(w, h) * .75);
+    vg.addColorStop(0, 'rgba(5,7,11,0)'); vg.addColorStop(1, 'rgba(5,7,11,.5)');
+    ctx.fillStyle = vg; ctx.fillRect(0, 0, w, h);
+    if (tagEl && lastTag !== 'Vision KT · rendu réaliste') { tagEl.textContent = lastTag = 'Vision KT · rendu réaliste'; }
     return true;
   }
 
