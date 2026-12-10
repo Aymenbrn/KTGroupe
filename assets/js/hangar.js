@@ -69,6 +69,7 @@
     return [cx + (f * (x - cam.x)) / dz, cy - (f * (y - cam.y)) / dz, dz];
   };
   const fog = dz => clamp(1.2 - dz / 150, 0, 1);
+  let FILL = 1, LINE = 1; // opacité des aplats et des traits (mélange avec les photos)
 
   function seg(a, b, col, lw, al) {
     let [x1, y1, z1] = a, [x2, y2, z2] = b;
@@ -77,7 +78,7 @@
     if (n1 < NEAR) { const t = (NEAR - n1) / (n2 - n1); x1 += (x2 - x1) * t; y1 += (y2 - y1) * t; z1 = cam.z + NEAR; }
     else if (n2 < NEAR) { const t = (NEAR - n2) / (n1 - n2); x2 += (x1 - x2) * t; y2 += (y1 - y2) * t; z2 = cam.z + NEAR; }
     const p1 = P(x1, y1, z1), p2 = P(x2, y2, z2);
-    const a2 = al * fog((p1[2] + p2[2]) / 2);
+    const a2 = al * LINE * fog((p1[2] + p2[2]) / 2);
     if (a2 < .01) return;
     ctx.globalAlpha = a2; ctx.strokeStyle = col; ctx.lineWidth = lw;
     ctx.beginPath(); ctx.moveTo(p1[0], p1[1]); ctx.lineTo(p2[0], p2[1]); ctx.stroke();
@@ -93,7 +94,7 @@
     }
     if (out.length < 3) return;
     let dz = 0; out.forEach(p => (dz += p[2] - cam.z)); dz /= out.length;
-    const a2 = al * fog(dz);
+    const a2 = al * fog(dz) * (fill ? FILL : LINE);
     if (a2 < .01) return;
     ctx.globalAlpha = a2;
     ctx.beginPath();
@@ -157,7 +158,7 @@
     cam.x = smx * 1.1 + Math.sin(time * .2) * .15;
 
     // fond
-    ctx.globalAlpha = 1; ctx.globalCompositeOperation = 'source-over';
+    ctx.globalAlpha = FILL; ctx.globalCompositeOperation = 'source-over';
     const g = ctx.createLinearGradient(0, 0, 0, h);
     g.addColorStop(0, mix([26, 36, 54], [10, 12, 18], roofOn));
     g.addColorStop(.55, mix([12, 16, 24], [7, 9, 14], roofOn));
@@ -438,6 +439,92 @@
     ctx.globalCompositeOperation = 'source-over';
   }
 
+  /* ---------- Photos réelles mêlées au dessin ----------
+     <img data-build-photo="avant|apres" data-focus="x,y"> dans la section (x, y : point de fuite, en fraction de l'image) */
+  const photos = {};
+  section.querySelectorAll('[data-build-photo]').forEach(img => {
+    const [fx, fy] = (img.dataset.focus || '.5,.5').split(',').map(Number);
+    const ph2 = { img, fx, fy, tint: null };
+    photos[img.dataset.buildPhoto] = ph2;
+    const ready = () => { ph2.tint = tinted(img); draw(); };
+    img.complete && img.naturalWidth ? setTimeout(ready) : img.addEventListener('load', ready, { once: true });
+  });
+  // version « plan » de la photo : bleu acier sombre
+  function tinted(img) {
+    const c = document.createElement('canvas');
+    const k = Math.min(1, 900 / img.naturalWidth);
+    c.width = Math.round(img.naturalWidth * k); c.height = Math.round(img.naturalHeight * k);
+    const g = c.getContext('2d');
+    g.drawImage(img, 0, 0, c.width, c.height);
+    try {
+      const d = g.getImageData(0, 0, c.width, c.height), a = d.data;
+      for (let i = 0; i < a.length; i += 4) {
+        const l = Math.pow((a[i] * .3 + a[i + 1] * .59 + a[i + 2] * .11) / 255, 1.3);
+        a[i] = 8 + l * 80; a[i + 1] = 14 + l * 112; a[i + 2] = 26 + l * 150;
+      }
+      g.putImageData(d, 0, 0);
+    } catch (_) { /* image d'une autre origine : on garde la photo */ }
+    return c;
+  }
+  function drawPhoto(ph2, src, alpha, zoom) {
+    if (!ph2 || alpha <= .005) return;
+    const img = src || ph2.img;
+    const iw = img.naturalWidth || img.width, ih = img.naturalHeight || img.height;
+    if (!iw) return;
+    const s = Math.max(w / iw, h / ih) * zoom;
+    const dw = iw * s, dh = ih * s;
+    // place le point de fuite de la photo sur celui du dessin, sans laisser de bord vide
+    let x = cx - ph2.fx * dw - smx * w * .012, y = cy - ph2.fy * dh + smy * h * .012;
+    x = Math.min(0, Math.max(w - dw, x)); y = Math.min(0, Math.max(h - dh, y));
+    ctx.globalAlpha = alpha; ctx.globalCompositeOperation = 'source-over';
+    ctx.drawImage(img, x, y, dw, dh);
+  }
+  const tagEl = section.querySelector('[data-build-tag]');
+  let lastTag = '';
+  function renderMix(p) {
+    const A = photos.avant, B = photos.apres;
+    if (!A && !B) { FILL = LINE = 1; render(p); return; }
+    // dosage photo / dessin selon l'étape
+    const toPlan = ease(ph(p, .16, .3));         // la photo devient un plan
+    const planOut = ease(ph(p, .42, .56));       // puis s'efface derrière le dessin
+    const reveal = ease(ph(p, .72, .88));        // la vraie salle apparaît
+    FILL = lerp(0, 1, ease(ph(p, .26, .54)));
+    LINE = lerp(lerp(.15, .9, ease(ph(p, .04, .16))), 1, toPlan);
+
+    ctx.globalAlpha = 1; ctx.globalCompositeOperation = 'source-over';
+    ctx.fillStyle = '#07090e'; ctx.fillRect(0, 0, w, h);
+    const zA = 1.02 + ease(ph(p, 0, .5)) * .22;
+    drawPhoto(A, null, 1 - toPlan, zA);
+    drawPhoto(A, A && A.tint, toPlan * (1 - planOut), zA);
+    render(p);
+
+    // la salle livrée s'ouvre en arche depuis le point de fuite
+    if (B && reveal > 0) {
+      const rw = lerp(0, Math.max(w, h) * 2.4, reveal);
+      const base = cy + rw * .08;
+      ctx.save();
+      ctx.beginPath();
+      ctx.moveTo(cx - rw / 2, h + 10); ctx.lineTo(cx - rw / 2, base);
+      ctx.ellipse(cx, base, rw / 2, rw * .42, 0, Math.PI, 0);
+      ctx.lineTo(cx + rw / 2, h + 10); ctx.closePath();
+      ctx.clip();
+      drawPhoto(B, null, 1, lerp(1.18, 1.02, ease(ph(p, .72, 1))));
+      ctx.restore();
+      if (reveal < 1) {
+        ctx.globalAlpha = 1 - reveal; ctx.strokeStyle = '#e8a83b'; ctx.lineWidth = 2 * dpr;
+        ctx.shadowColor = '#e8a83b'; ctx.shadowBlur = 18 * dpr;
+        ctx.beginPath(); ctx.moveTo(cx - rw / 2, h + 10); ctx.lineTo(cx - rw / 2, base);
+        ctx.ellipse(cx, base, rw / 2, rw * .42, 0, Math.PI, 0); ctx.lineTo(cx + rw / 2, h + 10); ctx.stroke();
+        ctx.shadowBlur = 0;
+      }
+    }
+    ctx.globalAlpha = 1;
+    if (tagEl) {
+      const t = p < .2 ? 'Photo réelle · avant travaux' : p < .78 ? 'Plan d’exécution KT' : 'Photo réelle · salle livrée';
+      if (t !== lastTag) { tagEl.textContent = t; lastTag = t; }
+    }
+  }
+
   /* ---------- Taille ---------- */
   function resize() {
     dpr = Math.min(devicePixelRatio || 1, 2);
@@ -516,7 +603,10 @@
 
   /* ---------- Boucle ---------- */
   let target = 0, cur = 0, running = false, visible = true;
-  const draw = () => { if (!(seqReady && renderSeq(cur))) render(cur); ui(cur); };
+  const draw = () => {
+    if (!(seqReady && renderSeq(cur))) renderMix(cur);
+    ui(cur);
+  };
   function loop(t) {
     time = t / 1000;
     cur += (target - cur) * .12;
