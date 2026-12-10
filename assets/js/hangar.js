@@ -543,43 +543,85 @@
   const nFrames = +section.dataset.frames || 0;
   const seqImgs = [];
   let seqReady = false;
-  if (nFrames) {
-    const src = i => section.dataset.framesSrc.replace('{n}', String(i + 1).padStart(4, '0'));
+  const frameSrc = i => section.dataset.framesSrc.replace('{n}', String(i + 1).padStart(4, '0'));
+  // ordre de chargement : grossier puis fin (minStep = 4 → aperçu léger pendant que la vidéo arrive)
+  function loadFrames(minStep) {
     const order = [];
-    // ordre de chargement : grossier puis fin, pour pouvoir scroller vite
-    for (let step = 16; step >= 1; step = step / 2 | 0) { for (let i = 0; i < nFrames; i += step) if (!order.includes(i)) order.push(i); if (step === 1) break; }
-    let loadedFirst = false;
+    for (let step = 16; step >= minStep; step = step / 2 | 0) { for (let i = 0; i < nFrames; i += step) if (!order.includes(i) && !seqImgs[i]) order.push(i); if (step === 1) break; }
     order.forEach(i => {
       const im = new Image();
       im.decoding = 'async';
-      im.onload = () => { seqImgs[i] = im; if (!loadedFirst && i === 0) { loadedFirst = true; seqReady = true; draw(); } };
-      im.src = src(i);
+      im.onload = () => { seqImgs[i] = im; if (i === 0 && !seqReady) { seqReady = true; draw(); } };
+      im.src = frameSrc(i);
     });
   }
+
+  /* ---------- Vidéo 1080p pilotée par le scroll ----------
+     data-video-hd / data-video-sd : MP4 encodés avec une image clé toutes les 8 images,
+     ce qui rend le déplacement dans la vidéo quasi instantané. Téléchargée entièrement
+     (blob) pour que chaque position soit disponible sans requête réseau. */
+  const vSrc = matchMedia('(max-width: 900px), (max-height: 600px)').matches || (navigator.connection && navigator.connection.saveData)
+    ? section.dataset.videoSd : section.dataset.videoHd;
+  let video = null, videoReady = false;
+  if (vSrc && !reduce) {
+    if (nFrames) loadFrames(4);
+    const fail = () => { video = null; videoReady = false; if (nFrames) loadFrames(1); };
+    fetch(vSrc).then(r => { if (!r.ok) throw 0; return r.blob(); }).then(blob => {
+      const v = document.createElement('video');
+      v.muted = true; v.playsInline = true; v.preload = 'auto';
+      v.setAttribute('muted', ''); v.setAttribute('playsinline', '');
+      v.addEventListener('error', fail, { once: true });
+      v.addEventListener('loadeddata', () => {
+        // iOS ne décode qu'après un premier play()
+        const pr = v.play(); if (pr && pr.then) pr.then(() => v.pause()).catch(() => {}); else v.pause();
+        video = v; videoReady = true; play();
+      }, { once: true });
+      v.addEventListener('seeked', () => { if (!running) draw(); });
+      v.src = URL.createObjectURL(blob);
+      v.load();
+    }).catch(fail);
+  } else if (nFrames) loadFrames(1);
+
   function nearestFrame(i) {
     if (seqImgs[i]) return seqImgs[i];
     for (let d = 1; d < nFrames; d++) { if (seqImgs[i - d]) return seqImgs[i - d]; if (seqImgs[i + d]) return seqImgs[i + d]; }
     return null;
   }
   // Les vidéos sont mises bout à bout (3 transitions de même longueur).
-  // Le scroll marque une pause sur chaque étape, puis joue la transition suivante.
-  const SEQ = [ // [début scroll, fin scroll, frame de début (fraction), frame de fin]
-    [0, .14, 0, 0], [.14, .3, 0, 1 / 3], [.3, .4, 1 / 3, 1 / 3], [.4, .56, 1 / 3, 2 / 3],
-    [.56, .66, 2 / 3, 2 / 3], [.66, .84, 2 / 3, 1], [.84, 1, 1, 1]
+  // Comme sur un site « scrollytelling », l'image bouge presque tout le temps :
+  // de courtes respirations sur chaque étape, puis la transition suivante.
+  const SEQ = [ // [début scroll, fin scroll, position de début (fraction), position de fin]
+    [0, .06, 0, 0], [.06, .3, 0, 1 / 3], [.3, .35, 1 / 3, 1 / 3], [.35, .6, 1 / 3, 2 / 3],
+    [.6, .65, 2 / 3, 2 / 3], [.65, .9, 2 / 3, 1], [.9, 1, 1, 1]
   ];
+  const easeIO = t => t < .5 ? 2 * t * t : 1 - Math.pow(-2 * t + 2, 2) / 2;
   function seqPos(p) {
-    for (const [a, b, f0, f1] of SEQ) if (p <= b) return lerp(f0, f1, (p - a) / (b - a));
+    for (const [a, b, f0, f1] of SEQ) if (p <= b) return lerp(f0, f1, easeIO(clamp((p - a) / (b - a))));
     return 1;
   }
+  function cover(src, sw, sh, alpha) {
+    const zoom = 1.03 + .05 * cur + .015 * Math.abs(smx);
+    const s = Math.max(w / sw, h / sh) * zoom;
+    const dw = sw * s, dh = sh * s;
+    ctx.globalAlpha = alpha;
+    ctx.drawImage(src, (w - dw) / 2 - smx * w * .01, (h - dh) / 2 + smy * h * .01, dw, dh);
+  }
   function renderSeq(p) {
-    const im = nearestFrame(Math.min(nFrames - 1, Math.round(seqPos(p) * (nFrames - 1))));
-    if (!im) return false;
-    // léger travelling continu pour garder de la vie pendant les pauses
-    const zoom = 1.04 + .06 * p + .015 * Math.abs(smx);
-    const s = Math.max(w / im.naturalWidth, h / im.naturalHeight) * zoom;
-    const dw = im.naturalWidth * s, dh = im.naturalHeight * s;
-    ctx.globalAlpha = 1; ctx.globalCompositeOperation = 'source-over';
-    ctx.drawImage(im, (w - dw) / 2 - smx * w * .01, (h - dh) / 2 + smy * h * .01, dw, dh);
+    const pos = seqPos(p);
+    ctx.globalCompositeOperation = 'source-over';
+    if (videoReady && video.readyState >= 2) {
+      const t = Math.min(video.duration - .05, pos * video.duration);
+      if (!video.seeking && Math.abs(video.currentTime - t) > .02) video.currentTime = t;
+      cover(video, video.videoWidth, video.videoHeight, 1);
+    } else {
+      // images : fondu entre les deux images voisines pour lisser
+      const f = pos * (nFrames - 1), i0 = Math.floor(f), i1 = Math.min(nFrames - 1, i0 + 1);
+      const a = nearestFrame(i0), b = seqImgs[i1];
+      if (!a) return false;
+      cover(a, a.naturalWidth, a.naturalHeight, 1);
+      if (b && b !== a && f - i0 > .02) cover(b, b.naturalWidth, b.naturalHeight, f - i0);
+      ctx.globalAlpha = 1;
+    }
     const vg = ctx.createRadialGradient(w / 2, h / 2, Math.min(w, h) * .4, w / 2, h / 2, Math.max(w, h) * .75);
     vg.addColorStop(0, 'rgba(5,7,11,0)'); vg.addColorStop(1, 'rgba(5,7,11,.5)');
     ctx.fillStyle = vg; ctx.fillRect(0, 0, w, h);
@@ -610,7 +652,7 @@
       s.el.style.visibility = o < .01 ? 'hidden' : 'visible';
       s.el.classList.toggle('is-on', o > .5);
     });
-    const idx = p < .22 ? 0 : p < .48 ? 1 : p < .72 ? 2 : 3;
+    const idx = p < .2 ? 0 : p < .48 ? 1 : p < .78 ? 2 : 3;
     rail.forEach((r, i) => { r.classList.toggle('is-active', i === idx); r.classList.toggle('is-done', i < idx); });
     if (bar) bar.style.transform = `scaleY(${p})`;
     if (day) day.textContent = String(Math.round(ph(p, .1, .95) * 120)).padStart(3, '0');
@@ -620,12 +662,12 @@
   /* ---------- Boucle ---------- */
   let target = 0, cur = 0, running = false, visible = true;
   const draw = () => {
-    if (!(seqReady && renderSeq(cur))) renderMix(cur);
+    if (!((seqReady || videoReady) && renderSeq(cur))) renderMix(cur);
     ui(cur);
   };
   function loop(t) {
     time = t / 1000;
-    cur += (target - cur) * .12;
+    cur += (target - cur) * .1;
     if (Math.abs(target - cur) < .0004) cur = target;
     smx += (mx - smx) * .05; smy += (my - smy) * .05;
     draw();
@@ -660,5 +702,5 @@
   new IntersectionObserver(([en]) => { visible = en.isIntersecting; if (visible) play(); }).observe(section);
   play();
 
-  window.KTHangar = { render: p => { target = p; play(); } };
+  window.KTHangar = { render: p => { target = p; play(); }, get mode() { return videoReady ? 'video' : seqReady ? 'images' : 'dessin'; } };
 })();
