@@ -2,6 +2,7 @@
    Rendu 3D léger (projection perspective sur canvas 2D), piloté par le scroll.
    Phases : 0 → .22 existant · .22 → .48 chantier · .48 → .72 finitions · .72 → 1 ouverture */
 (() => {
+  if (window.KT3D) return; // la scène 3D (world.js) remplace cette section
   const section = document.querySelector('[data-build]');
   if (!section) return;
   const canvas = section.querySelector('canvas');
@@ -589,7 +590,7 @@
   } else if (nFrames) loadFrames(1);
 
   const vTime = () => shown === vr ? Math.max(0, vr.duration - vr.currentTime) : vf.currentTime;
-  const SPEED = 1; // vitesse de lecture commune à tous les plans
+  const SPEED = 2, MAX_SPEED = 4; // vitesse de croisière, et plafond quand le scroll a de l'avance
   let lastRate = 0, smoothRate = .25;
   function driveVideo(t) {
     if (pending) return; // on attend que l'autre sens soit calé
@@ -611,9 +612,11 @@
     }
     // vitesse : la même pour tous les plans (vitesse réelle de la vidéo), avec une mise en
     // route et un freinage progressifs, pour que chaque scène ait le même rythme
-    const desired = SPEED * clamp(Math.abs(diff) / .8, .25, 1);
-    smoothRate += (desired - smoothRate) * .12;
-    const rate = Math.max(.25, Math.round(smoothRate * 20) / 20);
+    // plus le scroll a d'avance sur l'image, plus la vidéo accélère (jusqu'à MAX_SPEED)
+    const a = Math.abs(diff);
+    const desired = a < .6 ? SPEED * Math.max(.3, a / .6) : Math.min(MAX_SPEED, SPEED + (a - .6) * .9);
+    smoothRate += (desired - smoothRate) * .18;
+    const rate = Math.max(.3, Math.round(smoothRate * 10) / 10);
     if (rate !== lastRate) { want.playbackRate = rate; lastRate = rate; }
     if (want.paused) { const pr = want.play(); if (pr && pr.catch) pr.catch(() => {}); }
   }
@@ -626,7 +629,7 @@
   /* Étapes : data-stops = instants (en secondes) de la vidéo où l'image marque un arrêt,
      data-duration = durée totale. Chaque arrêt reçoit un temps de pause (HOLD) et chaque
      transition une longueur de scroll proportionnelle à sa durée (PER_SEC), en hauteurs d'écran. */
-  const HOLD = .9, PER_SEC = .2;
+  const HOLD = .55, PER_SEC = .12;
   const total = +section.dataset.duration || 1;
   const stops = (section.dataset.stops || '0,' + total).split(',').map(v => clamp(+v / total));
   const SEQ = []; // [début scroll, fin scroll, position de début (fraction), position de fin]
@@ -688,6 +691,7 @@
   const day = section.querySelector('[data-build-day]');
   const phaseLabel = section.querySelector('[data-build-phase]');
   const last = stops.length - 1;
+  const spots = [...section.querySelectorAll('[data-spot]')].map((el, i) => ({ el, at: +el.dataset.at, k: i % 3 }));
 
   function ui(p) {
     const st = stagePos(shownPos);
@@ -703,6 +707,15 @@
       s.el.style.transform = `translate3d(0, ${(1 - o) * 40}px, 0)`;
       s.el.style.visibility = o < .01 ? 'hidden' : 'visible';
       s.el.classList.toggle('is-on', o > .5);
+    });
+    // annotations : visibles pendant la pause sur leur arrêt, apparition décalée
+    spots.forEach(s => {
+      const o = clamp((.32 - Math.abs(st - s.at + s.k * .03)) / .14);
+      if (o === +s.el.dataset.o) return;
+      s.el.dataset.o = o;
+      s.el.style.opacity = o;
+      s.el.style.setProperty('--draw', o);
+      s.el.style.visibility = o < .01 ? 'hidden' : 'visible';
     });
     const idx = clamp(Math.round(st - .1) - 1, 0, rail.length - 1);
     rail.forEach((r, i) => { r.classList.toggle('is-active', i === idx); r.classList.toggle('is-done', i < idx); });
@@ -720,7 +733,7 @@
   };
   function loop(t) {
     time = t / 1000;
-    cur += (target - cur) * .08;
+    cur += (target - cur) * .14;
     if (Math.abs(target - cur) < .0004) cur = target;
     smx += (mx - smx) * .05; smy += (my - smy) * .05;
     draw();

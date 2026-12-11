@@ -11,7 +11,7 @@
   /* ---------- Smooth scroll ---------- */
   let lenis = null;
   if (!reduce && window.Lenis) {
-    lenis = new Lenis({ lerp: 0.09, smoothWheel: true });
+    lenis = window.KTLenis = new Lenis({ lerp: 0.09, smoothWheel: true });
     if (hasGsap) {
       gsap.registerPlugin(ScrollTrigger);
       lenis.on('scroll', ScrollTrigger.update);
@@ -300,7 +300,7 @@
   setTimeout(start, 3500); // sécurité
 
   /* ---------- Révélations génériques ---------- */
-  $$('[data-reveal]').filter(el => !el.closest('.build')).forEach(el => {
+  $$('[data-reveal]').filter(el => !el.closest('.build, .world')).forEach(el => {
     gsap.from(el, { y: 50, opacity: 0, duration: 1.1, ease: 'expo.out', scrollTrigger: { trigger: el, start: 'top 88%' } });
   });
   $$('[data-split]').forEach(el => {
