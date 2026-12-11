@@ -75,29 +75,3 @@
   const idle = window.requestIdleCallback || (cb => setTimeout(cb, 1200));
   addEventListener('load', () => idle(setSrc), { once: true });
 })();
-
-/* Avant / après : curseur et deux points de vue */
-(() => {
-  const box = document.querySelector('[data-renov]');
-  if (!box) return;
-  const range = box.querySelector('input');
-  const before = box.querySelector('[data-renov-before]');
-  const after = box.querySelector('[data-renov-after]');
-  const views = [
-    { before: 'assets/img/renov/mur-avant.webp', after: 'assets/img/renov/mur-structure.webp', label: 'Structure refaite',
-      altBefore: 'Le hangar avant travaux : bardage arraché, charpente rouillée, sol fissuré',
-      altAfter: 'La même vue après la structure : charpente noire, plafond, gaine, brique et enduit' },
-    { before: 'assets/img/renov/axe-avant.webp', after: 'assets/img/renov/axe-apres.webp', label: 'Ouverture',
-      altBefore: "Dans l'axe du hangar avant travaux : rayonnages effondrés, débris, toiture percée",
-      altAfter: "La même vue après travaux : piste turf, racks devant les miroirs, rangée de tapis de course" }
-  ];
-  range.addEventListener('input', () => box.style.setProperty('--pos', range.value + '%'));
-  const tabs = document.querySelectorAll('[data-renov-tab]');
-  tabs.forEach(tab => tab.addEventListener('click', () => {
-    const v = views[+tab.dataset.renovTab];
-    tabs.forEach(t => t.setAttribute('aria-selected', String(t === tab)));
-    before.src = v.before; before.alt = v.altBefore;
-    after.src = v.after; after.alt = v.altAfter;
-    box.querySelector('[data-renov-after-label]').textContent = v.label;
-  }));
-})();

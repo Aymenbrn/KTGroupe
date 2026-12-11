@@ -97,39 +97,6 @@
       </div>
     </section>
 
-    <!-- AVANT / APRÈS : même cadrage, curseur à glisser -->
-    <section class="renov" id="avant-apres" aria-labelledby="renov-title">
-      <div class="renov__head">
-        <h2 class="title" id="renov-title" data-reveal>Avant, après.</h2>
-        <p class="muted" data-reveal>Le même bâtiment, vu du même endroit, avant et après nos travaux. Glissez le curseur.</p>
-      </div>
-      <div class="renov__tabs" role="tablist" aria-label="Point de vue">
-        <button type="button" role="tab" aria-selected="true" data-renov-tab="0">Le long du mur</button>
-        <button type="button" role="tab" aria-selected="false" data-renov-tab="1" hidden>Dans l'axe</button>
-      </div>
-      <div class="renov__slider" data-renov style="--pos: 50%">
-        <img class="renov__img" data-renov-before src="assets/img/renov/mur-avant.webp" alt="Le hangar avant travaux : bardage arraché, charpente rouillée, sol fissuré" width="1344" height="752" loading="lazy">
-        <img class="renov__img renov__img--after" data-renov-after src="assets/img/renov/mur-structure.webp" alt="La même vue après la structure : charpente noire, plafond, gaine, brique et enduit" width="1344" height="752" loading="lazy">
-        <span class="renov__label renov__label--before" aria-hidden="true">Jour 1</span>
-        <span class="renov__label renov__label--after" aria-hidden="true" data-renov-after-label>Structure refaite</span>
-        <span class="renov__handle" aria-hidden="true"></span>
-        <input class="renov__range" type="range" min="0" max="100" value="50" aria-label="Comparer avant et après travaux">
-      </div>
-      <ol class="renov__stages">
-        <li data-reveal><b>Le curage</b><span>On vide, on démonte, on remet le bâtiment à nu.</span></li>
-        <li data-reveal><b>La structure</b><span>Charpente reprise, couverture, verrières, murs et réseaux.</span></li>
-        <li data-reveal><b>Les sols</b><span>Sols techniques par zone, piste turf, miroirs.</span></li>
-        <li data-reveal><b>L'équipement</b><span>Matériel choisi avec vous, livré, monté, réglé.</span></li>
-      </ol>
-    </section>
-
-    <!-- BANDEAU : nos engagements -->
-    <section class="band" aria-label="Nos engagements">
-      <div class="band__item"><strong>1</strong><span>prix ferme, fixé après le relevé du bâtiment</span></div>
-      <div class="band__item"><strong>1</strong><span>seul interlocuteur pour tout le chantier</span></div>
-      <div class="band__item"><strong>0</strong><span>corps de métier à coordonner vous-même</span></div>
-    </section>
-
     <!-- UNIVERS : la salle rénovée, zone par zone -->
     <section class="zones" id="univers" data-zones aria-labelledby="zones-title">
       <div class="zones__night" aria-hidden="true"></div>
@@ -250,7 +217,6 @@
     <div class="marquee" aria-hidden="true">
       <div class="marquee__track">
         <span>Rénovation</span><b>✦</b><span>Hangars</span><b>✦</b><span>Entrepôts</span><b>✦</b><span>Salles de musculation</span><b>✦</b><span>Studios cycling</span><b>✦</b><span>Normes ERP</span><b>✦</b><span>Accessibilité PMR</span><b>✦</b><span>Clé en main</span><b>✦</b>
-        <span>Rénovation</span><b>✦</b><span>Hangars</span><b>✦</b><span>Entrepôts</span><b>✦</b><span>Salles de musculation</span><b>✦</b><span>Studios cycling</span><b>✦</b><span>Normes ERP</span><b>✦</b><span>Accessibilité PMR</span><b>✦</b><span>Clé en main</span><b>✦</b>
       </div>
     </div>
 
@@ -280,7 +246,6 @@
     <section class="works" id="realisations">
       <div class="works__pin">
         <div class="works__head">
-          <p class="eyebrow">Nos transformations</p>
           <h2 class="title">Avant <span class="accent">/</span> après</h2>
           <p class="muted">Faites glisser le curseur sur chaque photo pour révéler la transformation.</p>
         </div>
@@ -362,21 +327,21 @@
     <!-- APPROCHE : préoccupations → solutions -->
     <section class="approach" id="approche">
       <div class="approach__intro">
-        <p class="eyebrow" data-reveal>Investisseurs &amp; grands groupes</p>
         <h2 class="title" data-split>Nous serons à la hauteur de vos challenges.</h2>
+        <p class="approach__lead muted" data-reveal>Investisseurs, grands groupes : ce qui vous inquiète, et ce que nous y répondons.</p>
       </div>
       <div class="approach__grid">
         <div class="pair" data-reveal>
-          <div class="pair__pain"><small>Vos préoccupations</small><h3>Manque d'expertise et arnaques</h3><p>Aucune connaissance du BTP, peur de se faire arnaquer par des entreprises généralistes sans sérieux.</p></div>
-          <div class="pair__fix"><small>Notre solution</small><h3>Expertise 100 % BTP fitness</h3><p>10 ans d'expérience exclusive, estimation précise, aucune surprise budgétaire.</p></div>
+          <div class="pair__pain"><h3>Manque d'expertise et arnaques</h3><small>Votre préoccupation</small><p>Aucune connaissance du BTP, peur de se faire arnaquer par des entreprises généralistes sans sérieux.</p></div>
+          <div class="pair__fix"><h3>Expertise 100 % BTP fitness</h3><small>Notre solution</small><p>10 ans d'expérience exclusive, estimation précise, aucune surprise budgétaire.</p></div>
         </div>
         <div class="pair" data-reveal>
-          <div class="pair__pain"><small>Vos préoccupations</small><h3>Surprises financières et retards</h3><p>Plus-values cachées en fin de chantier, timing non respecté = loyers perdus et manque à gagner.</p></div>
-          <div class="pair__fix"><small>Notre solution</small><h3>Planning et budget garantis</h3><p>Délais contractuels respectés, devis détaillé fixe, rentabilité préservée.</p></div>
+          <div class="pair__pain"><h3>Surprises financières et retards</h3><small>Votre préoccupation</small><p>Plus-values cachées en fin de chantier, timing non respecté = loyers perdus et manque à gagner.</p></div>
+          <div class="pair__fix"><h3>Planning et budget garantis</h3><small>Notre solution</small><p>Délais contractuels respectés, devis détaillé fixe, rentabilité préservée.</p></div>
         </div>
         <div class="pair" data-reveal>
-          <div class="pair__pain"><small>Vos préoccupations</small><h3>Stress et manque d'accompagnement</h3><p>Chantiers sans objectifs ni organisation, communication floue, aucun réel partenariat.</p></div>
-          <div class="pair__fix"><small>Notre solution</small><h3>Partenaire de confiance</h3><p>Communication transparente, accompagnement total, implication jusqu'à l'ouverture.</p></div>
+          <div class="pair__pain"><h3>Stress et manque d'accompagnement</h3><small>Votre préoccupation</small><p>Chantiers sans objectifs ni organisation, communication floue, aucun réel partenariat.</p></div>
+          <div class="pair__fix"><h3>Partenaire de confiance</h3><small>Notre solution</small><p>Communication transparente, accompagnement total, implication jusqu'à l'ouverture.</p></div>
         </div>
       </div>
       <p class="approach__hint muted" data-reveal>Survolez (ou touchez) une carte pour voir notre réponse.</p>
@@ -385,7 +350,6 @@
     <!-- MÉTHODE -->
     <section class="method" id="methode">
       <div class="method__head">
-        <p class="eyebrow" data-reveal>Comment ça marche ?</p>
         <h2 class="title method__title" data-split>Un processus simple et rassurant,<br>testé sur plus de 50 projets.</h2>
       </div>
       <ol class="steps">
@@ -406,7 +370,6 @@
     <!-- GARANTIES -->
     <section class="guarantees" id="garanties">
       <div class="guarantees__head">
-        <p class="eyebrow" data-reveal>Nos garanties</p>
         <h2 class="title" data-split>Votre sérénité,<br>notre priorité.</h2>
       </div>
       <div class="cards">
@@ -420,7 +383,6 @@
     <!-- FAQ -->
     <section class="faq" id="faq">
       <div class="faq__head">
-        <p class="eyebrow" data-reveal>Questions fréquentes</p>
         <h2 class="title" data-split>Toutes les réponses<br>à vos interrogations.</h2>
       </div>
       <div class="faq__list">
@@ -435,7 +397,6 @@
 
     <!-- MISSION -->
     <section class="mission">
-      <p class="eyebrow" data-reveal>Notre mission</p>
       <h2 class="mission__title" data-words>Concrétiser vos ambitions dans le domaine du fitness.</h2>
       <div class="mission__cols">
         <p data-reveal>Depuis plus de 10 ans, nous sommes une entreprise de référence dans la rénovation et l'aménagement de salles de sport. C'est notre spécialité, et nous la maîtrisons parfaitement.</p>
@@ -447,7 +408,6 @@
     <!-- CONTACT -->
     <section class="contact" id="contact">
       <div class="contact__left">
-        <p class="eyebrow" data-reveal>Prêt à travailler ensemble ?</p>
         <h2 class="contact__title" data-split>Construisons<br>votre projet.</h2>
         <p class="muted" data-reveal>Consultation et devis gratuits. Réponse rapide.</p>
       </div>
@@ -518,9 +478,8 @@
     <!-- APPLICATION -->
     <section class="app" id="application" aria-labelledby="app-title">
       <div class="app__inner" data-reveal>
-        <p class="eyebrow">Application KT Groupe</p>
         <h2 class="title" id="app-title" data-split>Suivez votre projet<br>en temps réel.</h2>
-        <p class="app__lead">Avancement du chantier, étapes et échanges avec votre équipe KT Groupe, directement depuis votre téléphone.</p>
+        <p class="app__lead">L'application KT Groupe : avancement du chantier, étapes et échanges avec votre équipe KT Groupe, directement depuis votre téléphone.</p>
         <div class="app__stores">
           <span class="store" aria-disabled="true">
             <svg viewBox="0 0 24 24" aria-hidden="true"><path fill="currentColor" d="M12.152 6.896c-.948 0-2.415-1.078-3.96-1.04-2.04.027-3.91 1.183-4.961 3.014-2.117 3.675-.546 9.103 1.519 12.09 1.013 1.454 2.208 3.09 3.792 3.039 1.52-.065 2.09-.987 3.935-.987 1.831 0 2.35.987 3.96.948 1.637-.026 2.676-1.48 3.676-2.948 1.156-1.688 1.636-3.325 1.662-3.415-.039-.013-3.182-1.221-3.22-4.857-.026-3.04 2.48-4.494 2.597-4.559-1.429-2.09-3.623-2.324-4.39-2.376-2-.156-3.675 1.09-4.61 1.09zM15.53 3.83c.843-1.012 1.4-2.427 1.245-3.83-1.207.052-2.662.805-3.532 1.818-.78.896-1.454 2.338-1.273 3.714 1.338.104 2.715-.688 3.559-1.701"/></svg>
