@@ -290,7 +290,7 @@
     tl.to('.loader__inner', { y: -30, opacity: 0, duration: .5, ease: 'power2.in' })
       .to(loader, { clipPath: 'inset(0 0 100% 0)', duration: 1, ease: 'expo.inOut' }, '-=.1')
       .add(() => { loader.remove(); document.body.classList.remove('is-loading'); ScrollTrigger.refresh(); })
-      .from('.film__video', { scale: 1.08, opacity: 0, duration: 2.2, ease: 'expo.out' }, '-=.9')
+      .from('.film__canvas', { scale: 1.08, opacity: 0, duration: 2.2, ease: 'expo.out' }, '-=.9')
       .from('.film__intro .hero__title .line > span', { yPercent: 110, duration: 1.2, stagger: .09, ease: 'expo.out' }, '-=2')
       .from('.film__intro [data-reveal]', { y: 30, opacity: 0, duration: 1, stagger: .12, ease: 'expo.out' }, '-=1.2')
       ;

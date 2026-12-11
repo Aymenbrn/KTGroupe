@@ -60,10 +60,10 @@
 
   <main id="top">
 
-    <!-- HERO FILM : le hangar se transforme en salle, en un seul plan, au clic (assets/js/film.js) -->
-    <section class="film" data-film data-src-hd="assets/video/salle-1920.mp4" data-src-sd="assets/video/salle-960.mp4" data-last="assets/video/salle-last.webp" aria-labelledby="film-title">
+    <!-- HERO FILM : le hangar se transforme en salle, image par image, au fil du scroll (assets/js/film.js) -->
+    <section class="film" data-film data-frames="240" data-path-hd="assets/img/film/hd/" data-path-sd="assets/img/film/sd/" data-last="assets/video/salle-last.webp" aria-labelledby="film-title">
       <div class="film__stage">
-        <video class="film__video" playsinline preload="none" poster="assets/video/salle-first.webp" aria-label="Film : un hangar abandonné devient une salle de sport, du curage à l'équipement"></video>
+        <canvas class="film__canvas" role="img" aria-label="Un hangar abandonné devient une salle de sport au fil du défilement : curage, structure, sols, équipement" style="background-image:url(assets/video/salle-first.webp)"></canvas>
         <div class="film__shade" aria-hidden="true"></div>
 
         <div class="film__intro" data-film-intro>
@@ -75,19 +75,20 @@
             <p class="hero__lead" data-reveal>Vous voulez la salle que vos adhérents méritent, faite dans les règles et livrée clé en main, à partir du bâtiment que vous avez déjà.</p>
             <div class="hero__ctas" data-reveal>
               <button type="button" class="film__play" data-film-play>
-                <svg viewBox="0 0 24 24" width="20" height="20" aria-hidden="true"><path d="M4 9.5v5h4l5 4V5.5l-5 4H4Z" fill="currentColor"/><path d="M16.5 8.5a5 5 0 0 1 0 7M19 6a8.5 8.5 0 0 1 0 12" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"/></svg>
+                <svg viewBox="0 0 24 24" width="20" height="20" aria-hidden="true"><path d="M12 4v15m0 0-6-6m6 6 6-6" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></svg>
                 <span>Lancer les travaux</span>
                 <i class="film__load" aria-hidden="true"><b data-film-load></b></i>
               </button>
               <a href="#realisations" class="btn btn--ghost">Voir nos réalisations</a>
             </div>
           </div>
+          <p class="film__hint" aria-hidden="true">Faites défiler pour suivre le chantier</p>
         </div>
 
         <p class="film__caption" data-film-caption aria-live="polite"></p>
         <i class="film__progress" aria-hidden="true"><b data-film-progress></b></i>
 
-        <div class="film__end" data-film-end hidden>
+        <div class="film__end" data-film-end>
           <h2 class="hero__title">Même hangar.<br><span class="accent">Votre salle.</span></h2>
           <div class="hero__ctas">
             <a href="#contact" class="btn" data-cursor="Go">Demander un devis</a>

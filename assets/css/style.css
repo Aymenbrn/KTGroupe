@@ -839,19 +839,21 @@ body.is-loading .nav { opacity: 0; }
 .zones.has-focus .zones__vault i { opacity: .35; }
 
 /* =========================================================
-   Hero film : le hangar devient une salle, en un plan
+   Hero film : le hangar devient une salle, au fil du scroll
    ========================================================= */
-.film { position: relative; background: var(--bg); }
-.film__stage { position: relative; height: 100svh; min-height: 34rem; overflow: hidden; display: flex; align-items: flex-end; }
-.film__video { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; background: var(--bg); }
+.film { position: relative; height: 520vh; background: var(--bg); }
+.film__stage { position: sticky; top: 0; height: 100vh; height: 100svh; min-height: 34rem; overflow: hidden; display: flex; align-items: flex-end; }
+.film__canvas { position: absolute; inset: 0; width: 100%; height: 100%; display: block; background: var(--bg) center / cover no-repeat; }
 .film__shade { position: absolute; inset: 0; pointer-events: none; background: linear-gradient(180deg, rgba(7,9,14,.55) 0%, rgba(7,9,14,0) 22%, rgba(7,9,14,0) 45%, rgba(7,9,14,.85) 100%); transition: opacity .8s var(--ease); }
 .film.is-playing .film__shade { opacity: .35; }
-.film__intro, .film__end { position: relative; z-index: 2; width: 100%; padding: 6rem var(--pad) clamp(1.75rem, 5vh, 4rem); transition: opacity .6s var(--ease), transform .6s var(--ease); }
+.film__intro, .film__end { position: relative; z-index: 2; width: 100%; padding: 6rem var(--pad) clamp(1.75rem, 5vh, 4rem); }
+.film__intro { will-change: opacity, transform; }
 .film__intro .eyebrow { margin-bottom: clamp(.5rem, 2vh, 1.25rem); }
-.film.is-playing .film__intro, .film.is-ended .film__intro { opacity: 0; transform: translateY(1.5rem); pointer-events: none; visibility: hidden; }
 .film__intro[hidden] { display: none; }
+.film__hint { margin-top: clamp(1rem, 3vh, 1.75rem); font-size: .8125rem; color: #cfd3da; display: flex; align-items: center; gap: .6rem; }
+.film__hint::before { content: ""; width: 1px; height: 1.5rem; background: var(--amber); }
 
-/* Bouton carré ambre avec haut-parleur et barre de chargement */
+/* Bouton carré ambre avec barre de chargement des images */
 .film__play {
   position: relative; display: inline-flex; align-items: center; gap: .7rem;
   height: 3.4rem; padding: 0 1.5rem; border: 0; border-radius: 0; cursor: pointer;
@@ -859,14 +861,14 @@ body.is-loading .nav { opacity: 0; }
   transition: background .3s var(--ease);
 }
 .film__play:hover { background: #f2b955; }
-.film__play:focus-visible, .renov__tabs button:focus-visible, .renov__range:focus-visible + .renov__handle { outline: 2px solid var(--text); outline-offset: 3px; }
+.film__play:focus-visible { outline: 2px solid var(--text); outline-offset: 3px; }
 .film__load { position: absolute; left: 0; right: 0; bottom: 0; height: 3px; background: rgba(17,17,17,.18); }
 .film__load b { position: absolute; inset: 0; background: #111; transform: scaleX(0); transform-origin: left; transition: transform .3s linear; }
 .film__play.is-loaded .film__load { opacity: 0; transition: opacity .6s .4s; }
 
-/* Pendant la lecture : étape en bas à droite, ligne de progression ambre */
+/* Pendant le défilement : étape en bas à gauche, ligne de progression ambre */
 .film__caption {
-  position: absolute; z-index: 2; right: var(--pad); bottom: clamp(1.75rem, 5vh, 3.5rem);
+  position: absolute; z-index: 2; left: var(--pad); bottom: clamp(1.75rem, 5vh, 3.5rem);
   font-family: var(--display); font-size: clamp(1.8rem, 3.2vw, 3rem); line-height: 1; letter-spacing: .02em;
   text-shadow: 0 2px 18px rgba(0,0,0,.55); opacity: 0; transition: opacity .4s;
 }
@@ -875,15 +877,18 @@ body.is-loading .nav { opacity: 0; }
 .film__progress b { position: absolute; inset: 0; background: var(--amber); transform: scaleX(0); transform-origin: left; }
 .film.is-playing .film__progress { opacity: 1; }
 
-/* Fin : la dernière image reste */
-.film__end[hidden] { display: none; }
-.film__end { position: absolute; left: 0; bottom: 0; animation: filmEnd .9s var(--ease) both; }
+/* Fin : la salle finie, avec les appels à l'action */
+.film__end { position: absolute; left: 0; bottom: 0; opacity: 0; visibility: hidden; transform: translateY(1.5rem); transition: opacity .6s var(--ease), transform .6s var(--ease), visibility 0s .6s; }
+.film.is-ended .film__end { opacity: 1; visibility: visible; transform: none; transition: opacity .6s var(--ease), transform .6s var(--ease); }
 .film__end .hero__title { white-space: normal; margin-bottom: clamp(1rem, 3vh, 2rem); }
-@keyframes filmEnd { from { opacity: 0; transform: translateY(1.5rem); } }
+
+/* Mouvement réduit : une seule image, la salle finie */
+.film.is-still { height: auto; }
 
 @media (max-width: 760px) {
-  .film__stage { height: 88svh; }
+  .film { height: 420vh; }
   .film .hero__title { font-size: 17vw; }
   .film .hero__bottom { grid-template-columns: 1fr; }
-  .film__caption { left: var(--pad); right: auto; bottom: 1.5rem; }
+  .film__caption { bottom: calc(6rem + env(safe-area-inset-bottom)); }
+  .film__intro, .film__end { padding-bottom: calc(7rem + env(safe-area-inset-bottom)); }
 }
