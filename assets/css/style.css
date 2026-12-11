@@ -789,7 +789,7 @@ body.is-loading .nav { opacity: 0; }
 .zones .zone.is-on {
   opacity: 1; filter: none; transform: translateZ(22px);
   background: var(--pat), var(--c);
-  box-shadow: 0 0 0 4px color-mix(in srgb, var(--c) 30%, transparent), -14px 22px 30px rgba(15,22,34,.28);
+  box-shadow: 0 0 0 3px #fff, -14px 22px 30px rgba(15,22,34,.28);
 }
 .zone.is-on span { color: #fff; }
 
