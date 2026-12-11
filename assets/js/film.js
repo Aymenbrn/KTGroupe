@@ -42,58 +42,63 @@
   add(0); add(N - 1);
   for (let step = 16; step >= 1; step /= 2) for (let i = 0; i < N; i += step) add(i);
 
-  let loaded = 0, next = 0, want = 0;
+  // Chaque image est décodée avant d'être utilisée : aucun décodage pendant le scroll
+  let loaded = 0, next = 0;
   const pump = () => {
     if (next >= order.length) return;
     const i = order[next++];
     const img = new Image();
-    img.decoding = 'async';
-    img.onload = () => {
+    img.src = `${path}${String(i + 1).padStart(3, '0')}.webp`;
+    img.decode().then(() => {
       imgs[i] = img; ready[i] = 1; loaded++;
       load.style.transform = `scaleX(${loaded / N})`;
       if (loaded === N) play.classList.add('is-loaded');
-      if (Math.abs(i - want) < 20) draw(true);
-      pump();
-    };
-    img.onerror = pump;
-    img.src = `${path}${String(i + 1).padStart(3, '0')}.webp`;
+      dirty = true; wake();
+    }, () => {}).finally(pump);
   };
 
-  /* ---------- Dessin « cover » sur le canvas ---------- */
-  let cw = 0, ch = 0, shown = -1;
+  /* ---------- Dessin « cover » sur le canvas ----------
+     Résolution plafonnée à celle des images : rien ne sert de peindre plus de pixels qu'elles n'en ont. */
+  let cw = 0, ch = 0, dx = 0, dy = 0, dw = 0, dh = 0, dirty = true;
   const size = () => {
-    const dpr = Math.min(devicePixelRatio || 1, 2);
-    cw = canvas.width = Math.round(canvas.clientWidth * dpr);
-    ch = canvas.height = Math.round(canvas.clientHeight * dpr);
-    shown = -1; draw(true);
+    const w = canvas.clientWidth, h = canvas.clientHeight;
+    const src = imgs[0] || { width: hd ? 1280 : 640, height: hd ? 720 : 360 };
+    const k = Math.min(devicePixelRatio || 1, 2, Math.max(1, (src.width * 1.15) / w));
+    cw = canvas.width = Math.round(w * k);
+    ch = canvas.height = Math.round(h * k);
+    const s = Math.max(cw / src.width, ch / src.height);
+    dw = src.width * s; dh = src.height * s; dx = (cw - dw) / 2; dy = (ch - dh) / 2;
+    ctx.imageSmoothingQuality = 'high';
+    dirty = true; wake();
   };
-  const nearest = i => {
-    for (let d = 0; d < N; d++) {
-      if (i - d >= 0 && ready[i - d]) return i - d;
-      if (i + d < N && ready[i + d]) return i + d;
-    }
-    return -1;
-  };
-  function draw(force) {
-    const i = nearest(want);
-    if (i < 0 || (i === shown && !force)) return;
-    const img = imgs[i], s = Math.max(cw / img.width, ch / img.height);
-    const w = img.width * s, h = img.height * s;
-    ctx.drawImage(img, (cw - w) / 2, (ch - h) / 2, w, h);
-    if (shown < 0) canvas.style.backgroundImage = 'none';
-    shown = i;
+  const below = i => { for (let j = i; j >= 0; j--) if (ready[j]) return j; return -1; };
+  const above = i => { for (let j = i; j < N; j++) if (ready[j]) return j; return -1; };
+
+  // Position de lecture en images décimales : on peint l'image du dessous puis on fond la suivante par-dessus
+  let cur = 0, target = 0, last = -1;
+  function paint() {
+    let a = below(Math.floor(cur)), b = above(Math.ceil(cur));
+    if (a < 0) a = b; if (b < 0) b = a;
+    if (a < 0) return;
+    const t = b > a ? (cur - a) / (b - a) : 0;
+    const key = a * 1e4 + Math.round(t * 32) * 100 + b;
+    if (key === last && !dirty) return;
+    ctx.globalAlpha = 1;
+    ctx.drawImage(imgs[a], dx, dy, dw, dh);
+    if (t > .02 && b !== a) { ctx.globalAlpha = t; ctx.drawImage(imgs[b], dx, dy, dw, dh); ctx.globalAlpha = 1; }
+    if (last < 0) canvas.style.backgroundImage = 'none';
+    last = key; dirty = false;
   }
 
   /* ---------- Scroll : intro 0 → 6 %, chantier 6 → 90 %, salle finie 90 → 100 % ---------- */
   let p = -1;
-  const update = () => {
+  const read = () => {
     const run = section.offsetHeight - innerHeight;
     const np = clamp(-section.getBoundingClientRect().top / (run || 1));
     if (np === p) return;
     p = np;
     const f = span(p, .06, .9);
-    want = Math.round(f * (N - 1));
-    draw();
+    target = f * (N - 1);
     progress.style.transform = `scaleX(${f})`;
     const out = span(p, .01, .07);
     intro.style.opacity = 1 - out;
@@ -105,16 +110,28 @@
     if (caption.textContent !== label) caption.textContent = label;
   };
 
-  let ticking = false;
-  const onScroll = () => { if (!ticking) { ticking = true; requestAnimationFrame(() => { ticking = false; update(); }); } };
-  addEventListener('scroll', onScroll, { passive: true });
-  addEventListener('resize', () => { size(); p = -1; update(); });
+  // Une seule boucle d'animation, active seulement quand la scène est à l'écran et que l'image doit bouger.
+  // La lecture rattrape le scroll avec un léger amorti : pas de saut d'image, même sur un trackpad ou au doigt.
+  let running = false, visible = true, prev = 0;
+  const loop = now => {
+    const dt = Math.min(64, now - (prev || now)); prev = now;
+    read();
+    const gap = target - cur;
+    cur = Math.abs(gap) < .01 ? target : cur + gap * (1 - Math.pow(1 - .2, dt / 16.7));
+    paint();
+    if (visible && (Math.abs(target - cur) > .01 || dirty)) requestAnimationFrame(loop);
+    else { running = false; prev = 0; }
+  };
+  function wake() { if (!running && visible) { running = true; requestAnimationFrame(loop); } }
+  addEventListener('scroll', wake, { passive: true });
+  addEventListener('resize', () => { size(); p = -1; });
+  new IntersectionObserver(([e]) => { visible = e.isIntersecting; if (visible) wake(); }).observe(section);
 
   // Le bouton déroule le chantier jusqu'au bout ; « Revoir » remonte au début
-  play.addEventListener('click', () => scrollToY(top() + (section.offsetHeight - innerHeight) * .95, 9));
+  play.addEventListener('click', () => scrollToY(top() + (section.offsetHeight - innerHeight) * .95, 14));
   replay.addEventListener('click', () => scrollToY(top()));
 
   size();
-  update();
+  read(); cur = target;
   for (let k = 0; k < 6; k++) pump(); // six téléchargements en parallèle
 })();
