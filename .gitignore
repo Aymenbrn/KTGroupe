@@ -1,2 +1,5 @@
 # sources Mixamo lourdes (converties en GLB dans assets/3d/models)
 assets/3d/mixamo/
+
+# dossier de travail du film (images de référence, brouillons, identifiants de rendu)
+assets/hero-film/

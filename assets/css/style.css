@@ -1003,3 +1003,93 @@ html.kt-3d .build, html.kt-3d .zones { display: none; }
 .world .build__hud .build__day { justify-content: flex-start; }
 .world__skip { right: auto; left: var(--pad); }
 .world.is-zones .world__skip { top: auto; bottom: clamp(1.25rem, 4vh, 2.25rem); }
+
+/* =========================================================
+   Hero film : le hangar devient une salle, en un plan
+   ========================================================= */
+.film { position: relative; background: var(--bg); }
+.film__stage { position: relative; height: 100svh; min-height: 34rem; overflow: hidden; display: flex; align-items: flex-end; }
+.film__video { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; background: var(--bg); }
+.film__shade { position: absolute; inset: 0; pointer-events: none; background: linear-gradient(180deg, rgba(7,9,14,.55) 0%, rgba(7,9,14,0) 22%, rgba(7,9,14,0) 45%, rgba(7,9,14,.85) 100%); transition: opacity .8s var(--ease); }
+.film.is-playing .film__shade { opacity: .35; }
+.film__intro, .film__end { position: relative; z-index: 2; width: 100%; padding: 6rem var(--pad) clamp(1.75rem, 5vh, 4rem); transition: opacity .6s var(--ease), transform .6s var(--ease); }
+.film__intro .eyebrow { margin-bottom: clamp(.5rem, 2vh, 1.25rem); }
+.film.is-playing .film__intro, .film.is-ended .film__intro { opacity: 0; transform: translateY(1.5rem); pointer-events: none; visibility: hidden; }
+.film__intro[hidden] { display: none; }
+
+/* Bouton carré ambre avec haut-parleur et barre de chargement */
+.film__play {
+  position: relative; display: inline-flex; align-items: center; gap: .7rem;
+  height: 3.4rem; padding: 0 1.5rem; border: 0; border-radius: 0; cursor: pointer;
+  font: 600 .95rem/1 var(--sans); letter-spacing: .02em; color: #111; background: var(--amber);
+  transition: background .3s var(--ease);
+}
+.film__play:hover { background: #f2b955; }
+.film__play:focus-visible, .renov__tabs button:focus-visible, .renov__range:focus-visible + .renov__handle { outline: 2px solid var(--text); outline-offset: 3px; }
+.film__load { position: absolute; left: 0; right: 0; bottom: 0; height: 3px; background: rgba(17,17,17,.18); }
+.film__load b { position: absolute; inset: 0; background: #111; transform: scaleX(0); transform-origin: left; transition: transform .3s linear; }
+.film__play.is-loaded .film__load { opacity: 0; transition: opacity .6s .4s; }
+
+/* Pendant la lecture : étape en bas à droite, ligne de progression ambre */
+.film__caption {
+  position: absolute; z-index: 2; right: var(--pad); bottom: clamp(1.75rem, 5vh, 3.5rem);
+  font-family: var(--display); font-size: clamp(1.8rem, 3.2vw, 3rem); line-height: 1; letter-spacing: .02em;
+  text-shadow: 0 2px 18px rgba(0,0,0,.55); opacity: 0; transition: opacity .4s;
+}
+.film.is-playing .film__caption { opacity: 1; }
+.film__progress { position: absolute; z-index: 2; left: 0; right: 0; bottom: 0; height: 3px; opacity: 0; transition: opacity .4s; }
+.film__progress b { position: absolute; inset: 0; background: var(--amber); transform: scaleX(0); transform-origin: left; }
+.film.is-playing .film__progress { opacity: 1; }
+
+/* Fin : la dernière image reste */
+.film__end[hidden] { display: none; }
+.film__end { position: absolute; left: 0; bottom: 0; animation: filmEnd .9s var(--ease) both; }
+.film__end .hero__title { white-space: normal; margin-bottom: clamp(1rem, 3vh, 2rem); }
+@keyframes filmEnd { from { opacity: 0; transform: translateY(1.5rem); } }
+
+@media (max-width: 760px) {
+  .film__stage { height: 88svh; }
+  .film .hero__title { font-size: 17vw; }
+  .film .hero__bottom { grid-template-columns: 1fr; }
+  .film__caption { left: var(--pad); right: auto; bottom: 1.5rem; }
+}
+
+/* =========================================================
+   Avant / après
+   ========================================================= */
+.renov { padding: clamp(5rem, 12vh, 9rem) var(--pad); }
+.renov__head { display: grid; grid-template-columns: auto minmax(0, 30rem); justify-content: space-between; align-items: end; gap: 1.5rem 3rem; margin-bottom: 2rem; }
+.renov__tabs { display: flex; gap: .5rem; margin-bottom: 1rem; }
+.renov__tabs button {
+  height: 2.6rem; padding: 0 1.1rem; border: 0; border-radius: 0; cursor: pointer;
+  font: 500 .9rem/1 var(--sans); color: var(--muted); background: var(--surface);
+  transition: color .3s, background .3s;
+}
+.renov__tabs button[aria-selected="true"] { color: #111; background: var(--amber); }
+.renov__slider { position: relative; aspect-ratio: 1344 / 752; overflow: hidden; background: var(--surface); user-select: none; }
+.renov__img { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; }
+.renov__img--after { clip-path: inset(0 0 0 var(--pos)); }
+.renov__handle { position: absolute; top: 0; bottom: 0; left: var(--pos); width: 2px; margin-left: -1px; background: var(--amber); pointer-events: none; }
+.renov__handle::after { content: ""; position: absolute; top: 50%; left: 50%; width: 2.6rem; height: 2.6rem; transform: translate(-50%, -50%); background: var(--amber) url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24'%3E%3Cpath d='M9 6l-6 6 6 6M15 6l6 6-6 6' fill='none' stroke='%23111' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'/%3E%3C/svg%3E") center / 1.3rem no-repeat; }
+.renov__range { position: absolute; inset: 0; width: 100%; height: 100%; margin: 0; opacity: 0; cursor: ew-resize; }
+.renov__label { position: absolute; top: 1rem; padding: .35rem .7rem; font-size: .8rem; font-weight: 600; background: rgba(7,9,14,.7); }
+.renov__label--before { left: 1rem; }
+.renov__label--after { right: 1rem; color: #111; background: var(--amber); }
+.renov__stages { list-style: none; margin: 2.5rem 0 0; padding: 0; display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 1.5rem; counter-reset: st; }
+.renov__stages li { counter-increment: st; border-top: 1px solid var(--line); padding-top: 1rem; display: grid; gap: .4rem; }
+.renov__stages b { font-family: var(--display); font-weight: 400; font-size: 1.7rem; line-height: 1; letter-spacing: .02em; }
+.renov__stages b::before { content: counter(st) "  "; color: var(--amber); }
+.renov__stages span { color: var(--muted); font-size: .95rem; }
+@media (max-width: 860px) {
+  .renov__head { grid-template-columns: 1fr; }
+  .renov__stages { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+}
+
+/* =========================================================
+   Bandeau ambre
+   ========================================================= */
+.band { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 2rem; padding: clamp(2.5rem, 6vh, 4rem) var(--pad); background: var(--amber); color: #111; }
+.band__item { display: flex; align-items: baseline; gap: 1rem; }
+.band__item strong { font-family: var(--display); font-weight: 400; font-size: clamp(4rem, 8vw, 7rem); line-height: .85; }
+.band__item span { font-weight: 500; max-width: 14rem; line-height: 1.35; }
+@media (max-width: 760px) { .band { grid-template-columns: 1fr; gap: 1.25rem; } }

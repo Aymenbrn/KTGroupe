@@ -290,9 +290,9 @@
     tl.to('.loader__inner', { y: -30, opacity: 0, duration: .5, ease: 'power2.in' })
       .to(loader, { clipPath: 'inset(0 0 100% 0)', duration: 1, ease: 'expo.inOut' }, '-=.1')
       .add(() => { loader.remove(); document.body.classList.remove('is-loading'); ScrollTrigger.refresh(); })
-      .from('.build__canvas', { scale: 1.15, opacity: 0, duration: 2.2, ease: 'expo.out' }, '-=.9')
-      .from('.build__intro .hero__title .line > span', { yPercent: 110, duration: 1.2, stagger: .09, ease: 'expo.out' }, '-=2')
-      .from('.build__intro [data-reveal]', { y: 30, opacity: 0, duration: 1, stagger: .12, ease: 'expo.out' }, '-=1.2')
+      .from('.film__video', { scale: 1.08, opacity: 0, duration: 2.2, ease: 'expo.out' }, '-=.9')
+      .from('.film__intro .hero__title .line > span', { yPercent: 110, duration: 1.2, stagger: .09, ease: 'expo.out' }, '-=2')
+      .from('.film__intro [data-reveal]', { y: 30, opacity: 0, duration: 1, stagger: .12, ease: 'expo.out' }, '-=1.2')
       ;
   };
   const all = Promise.all(imgs.slice(0, 4).map(img => img.complete ? 1 : new Promise(r => { img.onload = img.onerror = r; })));
@@ -300,7 +300,7 @@
   setTimeout(start, 3500); // sécurité
 
   /* ---------- Révélations génériques ---------- */
-  $$('[data-reveal]').filter(el => !el.closest('.build, .world')).forEach(el => {
+  $$('[data-reveal]').filter(el => !el.closest('.film')).forEach(el => {
     gsap.from(el, { y: 50, opacity: 0, duration: 1.1, ease: 'expo.out', scrollTrigger: { trigger: el, start: 'top 88%' } });
   });
   $$('[data-split]').forEach(el => {

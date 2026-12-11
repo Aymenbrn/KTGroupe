@@ -14,16 +14,6 @@
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
   <link href="https://fonts.googleapis.com/css2?family=Bebas+Neue&family=Inter:wght@300;400;500;600;700&display=swap" rel="stylesheet">
   <link rel="stylesheet" href="assets/css/style.css">
-  <script>
-    /* Mode 3D si WebGL 2, écran large et pas de mouvement réduit (?3d force, ?no3d désactive) */
-    (function () {
-      var q = location.search, ok = !/no3d/.test(q) && (/[?&]3d/.test(q) || (innerWidth > 900 && !matchMedia('(prefers-reduced-motion: reduce)').matches));
-      if (ok) { try { ok = !!document.createElement('canvas').getContext('webgl2'); } catch (e) { ok = false; } }
-      window.KT3D = ok;
-      if (ok) document.documentElement.classList.add('kt-3d');
-    })();
-  </script>
-  <script type="importmap">{ "imports": { "three": "./assets/vendor/three/three.module.min.js" } }</script>
 </head>
 <body class="is-loading">
 
@@ -70,171 +60,74 @@
 
   <main id="top">
 
-    <!-- HERO IMMERSIF : du hangar abandonné à la salle de sport -->
-    <section class="build" data-build data-frames="313" data-duration="52.08" data-stops="0,7.39,14.25,21.11,28.87,35.72,41.98,51.98" data-frames-src="assets/img/hangar/f_{n}.webp" data-video-hd="assets/video/hangar-hd.mp4" data-video-sd="assets/video/hangar-sd.mp4" aria-labelledby="build-title">
-      <div class="build__stage">
-        <canvas class="build__canvas" aria-hidden="true"></canvas>
-        <div class="build__shade" aria-hidden="true"></div>
-        <div class="build__spots" aria-hidden="true">
+    <!-- HERO FILM : le hangar se transforme en salle, en un seul plan, au clic (assets/js/film.js) -->
+    <section class="film" data-film data-src-hd="assets/video/salle-1920.mp4" data-src-sd="assets/video/salle-960.mp4" data-last="assets/video/salle-last.webp" aria-labelledby="film-title">
+      <div class="film__stage">
+        <video class="film__video" playsinline preload="none" poster="assets/video/salle-first.webp" aria-label="Film : un hangar abandonné devient une salle de sport, du curage à l'équipement"></video>
+        <div class="film__shade" aria-hidden="true"></div>
 
-
-
-
-
-        </div>
-
-
-        <div class="build__intro" data-build-intro>
-          <p class="eyebrow" data-reveal>Spécialiste des travaux de salles de sport · depuis plus de 10 ans</p>
-          <h1 class="hero__title" id="build-title">
-            <span class="line"><span>Votre salle de sport,</span></span>
-            <span class="line"><span class="accent">c'est aussi la nôtre.</span></span>
+        <div class="film__intro" data-film-intro>
+          <p class="eyebrow" data-reveal>KT Groupe Agencement · Hangar, zone d'activités · Semaine 0</p>
+          <h1 class="hero__title" id="film-title">
+            <span class="line"><span>Même hangar.</span></span>
           </h1>
           <div class="hero__bottom">
-            <p class="hero__lead" data-reveal>Nous réalisons vos projets avec exigence, une transparence totale et un système optimisé (fournisseurs, fournitures…). Vous n'avez pas juste un prestataire : vous gagnez un partenaire qui porte le projet avec vous, jusqu'à l'ouverture.</p>
+            <p class="hero__lead" data-reveal>Vous voulez la salle que vos adhérents méritent, faite dans les règles et livrée clé en main, à partir du bâtiment que vous avez déjà.</p>
             <div class="hero__ctas" data-reveal>
-              <a href="#contact" class="btn" data-cursor="Go">Démarrez votre projet <span class="btn__arrow">→</span></a>
+              <button type="button" class="film__play" data-film-play>
+                <svg viewBox="0 0 24 24" width="20" height="20" aria-hidden="true"><path d="M4 9.5v5h4l5 4V5.5l-5 4H4Z" fill="currentColor"/><path d="M16.5 8.5a5 5 0 0 1 0 7M19 6a8.5 8.5 0 0 1 0 12" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"/></svg>
+                <span>Lancer les travaux</span>
+                <i class="film__load" aria-hidden="true"><b data-film-load></b></i>
+              </button>
               <a href="#realisations" class="btn btn--ghost">Voir nos réalisations</a>
             </div>
           </div>
         </div>
 
-        <div class="build__steps">
-          <article class="build__step" data-step data-at="1">
-            <span class="build__num">01</span>
-            <div>
-              <p class="eyebrow">L'existant</p>
-              <h2>Un hangar à l'abandon.</h2>
-              <p>Charpente rouillée, toiture percée, sol fissuré. On visite, on mesure, on chiffre : là où d'autres voient une ruine, nous voyons déjà votre salle.</p>
-            </div>
-          </article>
-          <article class="build__step" data-step data-at="2">
-            <span class="build__num">02</span>
-            <div>
-              <p class="eyebrow">Le curage</p>
-              <h2>On vide, on casse, on assainit.</h2>
-              <p>Évacuation des déchets, démolition des dalles abîmées, dépollution : le bâtiment est remis à nu, prêt à être reconstruit.</p>
-            </div>
-          </article>
-          <article class="build__step" data-step data-at="3">
-            <span class="build__num">03</span>
-            <div>
-              <p class="eyebrow">La structure</p>
-              <h2>On renforce, on referme.</h2>
-              <p>Reprise de la charpente, soudure, toiture et vitrages neufs, réseaux et mise aux normes ERP. Un seul interlocuteur pilote tous les corps de métier.</p>
-            </div>
-          </article>
-          <article class="build__step" data-step data-at="4">
-            <span class="build__num">04</span>
-            <div>
-              <p class="eyebrow">Les finitions</p>
-              <h2>Sols, lumière, ambiance.</h2>
-              <p>Sols techniques par zone, piste turf, éclairage LED scénarisé, acoustique et traitement d'air : chaque détail sert l'expérience de vos adhérents.</p>
-            </div>
-          </article>
-          <article class="build__step" data-step data-at="5">
-            <span class="build__num">05</span>
-            <div>
-              <p class="eyebrow">L'équipement</p>
-              <h2>Livré, monté, réglé.</h2>
-              <p>Cardio, force, cycling, fight : on sélectionne le matériel avec vous, on le livre et on l'installe zone par zone.</p>
-            </div>
-          </article>
-          <article class="build__step" data-step data-at="6">
-            <span class="build__num">06</span>
-            <div>
-              <p class="eyebrow">L'ouverture</p>
-              <h2>Votre salle est prête. <br><span class="accent">Clé en main.</span></h2>
-              <p>Livrée dans les délais et le budget annoncés, en 3 à 6 mois. Les premiers adhérents poussent la porte.</p>
-            </div>
-          </article>
-          <article class="build__step build__step--final" data-step data-at="7">
-            <span class="build__num">07</span>
-            <div>
-              <p class="eyebrow">Vos adhérents</p>
-              <h2>Un lieu qui donne envie <span class="accent">de revenir.</span></h2>
-              <p>Zones pensées pour circuler, lumière et son qui portent l'effort : votre salle travaille pour vous dès le premier jour.</p>
-              <a href="#contact" class="btn" data-cursor="Go">Lancer mon projet <span class="btn__arrow">→</span></a>
-            </div>
-          </article>
+        <p class="film__caption" data-film-caption aria-live="polite"></p>
+        <i class="film__progress" aria-hidden="true"><b data-film-progress></b></i>
+
+        <div class="film__end" data-film-end hidden>
+          <h2 class="hero__title">Même hangar.<br><span class="accent">Votre salle.</span></h2>
+          <div class="hero__ctas">
+            <a href="#contact" class="btn" data-cursor="Go">Demander un devis</a>
+            <button type="button" class="btn btn--ghost" data-film-replay>Revoir le chantier</button>
+          </div>
         </div>
-
-        <aside class="build__hud" aria-hidden="true">
-          <div class="build__day"><small>Jour</small><b data-build-day>000</b></div>
-          <div class="build__phase" data-build-phase>Existant</div>
-          <div class="build__tag" data-build-tag>Vision KT · rendu réaliste</div>
-        </aside>
-
-        <ol class="build__rail" aria-hidden="true">
-          <li data-rail data-label="Existant"><span>01</span>Existant</li>
-          <li data-rail data-label="Curage"><span>02</span>Curage</li>
-          <li data-rail data-label="Structure"><span>03</span>Structure</li>
-          <li data-rail data-label="Finitions"><span>04</span>Finitions</li>
-          <li data-rail data-label="Équipement"><span>05</span>Équipement</li>
-          <li data-rail data-label="Ouverture"><span>06</span>Ouverture</li>
-          <li data-rail data-label="En activité"><span>07</span>Adhérents</li>
-          <i class="build__bar"><b data-build-bar></b></i>
-        </ol>
-
       </div>
     </section>
 
-    <!-- HERO 3D : le storyboard en une scène (assets/js/world.js). Affiché si WebGL et écran large ; sinon le hero vidéo ci-dessus. -->
-    <section class="world" data-world aria-label="Du hangar abandonné à la salle de sport, en 3D">
-      <div class="world__stage">
-        <canvas class="world__canvas" aria-hidden="true"></canvas>
-        <div class="world__shade" aria-hidden="true"></div>
-
-        <div class="build__intro">
-          <p class="eyebrow" data-reveal>Spécialiste des travaux de salles de sport · depuis plus de 10 ans</p>
-          <h1 class="hero__title">
-            <span class="line"><span>Votre salle de sport,</span></span>
-            <span class="line"><span class="accent">c'est aussi la nôtre.</span></span>
-          </h1>
-          <div class="hero__bottom">
-            <p class="hero__lead" data-reveal>Faites défiler : entrez dans un hangar abandonné et regardez-le devenir une salle de sport, étape par étape.</p>
-            <div class="hero__ctas" data-reveal>
-              <a href="#contact" class="btn" data-cursor="Go">Démarrez votre projet <span class="btn__arrow">→</span></a>
-              <a href="#realisations" class="btn btn--ghost">Voir nos réalisations</a>
-            </div>
-          </div>
-        </div>
-
-        <div class="world__spots" aria-hidden="true">
-        </div>
-
-        <div class="world__cards">
-          <article class="build__step" data-from="2.4" data-to="3.2"><span class="build__num">01</span><div><p class="eyebrow">L'existant</p><h2>Un hangar à l'abandon.</h2><p>Charpente rouillée, toiture percée, sol fissuré. Là où d'autres voient une ruine, nous voyons déjà votre salle.</p></div></article>
-          <article class="build__step" data-from="3.3" data-to="4.4"><span class="build__num">02</span><div><p class="eyebrow">Le diagnostic</p><h2>On visite, on mesure, on chiffre.</h2><p>Relevé complet du bâtiment : 1 730 m², 11 m sous faîtage. C'est ce relevé qui permet un devis fixe, sans surprise.</p></div></article>
-          <article class="build__step" data-from="4.5" data-to="5.6"><span class="build__num">03</span><div><p class="eyebrow">Le curage</p><h2>On vide, on casse, on assainit.</h2><p>Évacuation et tri des déchets, démolition des dalles abîmées, dépollution : le bâtiment est remis à nu.</p></div></article>
-          <article class="build__step" data-from="5.7" data-to="7"><span class="build__num">04</span><div><p class="eyebrow">La structure</p><h2>On renforce, on referme.</h2><p>Reprise de la charpente, couverture isolée et verrières neuves, mise aux normes ERP.</p></div></article>
-          <article class="build__step" data-from="7.1" data-to="8.2"><span class="build__num">05</span><div><p class="eyebrow">Les réseaux</p><h2>Ce qu'on ne voit pas, fait dans les règles.</h2><p>Électricité, ventilation, plomberie : un seul interlocuteur pilote tous les corps de métier.</p></div></article>
-          <article class="build__step" data-from="8.95" data-to="9.6"><span class="build__num">06</span><div><p class="eyebrow">Les finitions</p><h2>Lumière allumée.</h2><p>Sols techniques par zone, piste turf, arches LED, acoustique : chaque détail sert l'expérience de vos adhérents.</p></div></article>
-          <article class="build__step" data-from="9.7" data-to="10.6"><span class="build__num">07</span><div><p class="eyebrow">L'équipement</p><h2>Livré, monté, réglé.</h2><p>On sélectionne le matériel avec vous, on le livre et on l'installe zone par zone.</p></div></article>
-          <article class="build__step" data-from="10.7" data-to="11.4"><span class="build__num">08</span><div><p class="eyebrow">Les univers</p><h2>Sept univers sous la même voûte.</h2><p>Chaque discipline a son sol, sa lumière, son acoustique. Continuez pour visiter chaque zone.</p></div></article>
-          <article class="build__step build__step--final" data-from="16.05" data-to="99"><span class="build__num">09</span><div><p class="eyebrow">L'ouverture</p><h2>Votre salle est prête. <br><span class="accent">Clé en main.</span></h2><p>Livrée dans les délais et le budget annoncés, en 3 à 6 mois.</p><a href="#contact" class="btn" data-cursor="Go">Lancer mon projet <span class="btn__arrow">→</span></a></div></article>
-        </div>
-
-        <div class="world__zone" aria-live="polite"></div>
-        <div class="world__dots" aria-label="Univers de la salle"></div>
-
-        <aside class="build__hud" aria-hidden="true">
-          <div class="build__day"><small>Jour</small><b data-build-day>000</b></div>
-          <div class="build__phase" data-build-phase>Existant</div>
-        </aside>
-        <ol class="build__rail" aria-hidden="true">
-          <li data-rail data-label="Existant"><span>01</span>Existant</li>
-          <li data-rail data-label="Diagnostic"><span>02</span>Diagnostic</li>
-          <li data-rail data-label="Curage"><span>03</span>Curage</li>
-          <li data-rail data-label="Structure"><span>04</span>Structure</li>
-          <li data-rail data-label="Réseaux"><span>05</span>Réseaux</li>
-          <li data-rail data-label="Finitions"><span>06</span>Finitions</li>
-          <li data-rail data-label="Équipement"><span>07</span>Équipement</li>
-          <li data-rail data-label="Univers"><span>08</span>Univers</li>
-          <i class="build__bar"><b data-build-bar></b></i>
-        </ol>
-        <button type="button" class="world__skip" data-skip>Passer l'animation</button>
+    <!-- AVANT / APRÈS : même cadrage, curseur à glisser -->
+    <section class="renov" id="avant-apres" aria-labelledby="renov-title">
+      <div class="renov__head">
+        <h2 class="title" id="renov-title" data-reveal>Avant, après.</h2>
+        <p class="muted" data-reveal>Le même bâtiment, vu du même endroit, avant et après nos travaux. Glissez le curseur.</p>
       </div>
+      <div class="renov__tabs" role="tablist" aria-label="Point de vue">
+        <button type="button" role="tab" aria-selected="true" data-renov-tab="0">Le long du mur</button>
+        <button type="button" role="tab" aria-selected="false" data-renov-tab="1" hidden>Dans l'axe</button>
+      </div>
+      <div class="renov__slider" data-renov style="--pos: 50%">
+        <img class="renov__img" data-renov-before src="assets/img/renov/mur-avant.webp" alt="Le hangar avant travaux : bardage arraché, charpente rouillée, sol fissuré" width="1344" height="752" loading="lazy">
+        <img class="renov__img renov__img--after" data-renov-after src="assets/img/renov/mur-structure.webp" alt="La même vue après la structure : charpente noire, plafond, gaine, brique et enduit" width="1344" height="752" loading="lazy">
+        <span class="renov__label renov__label--before" aria-hidden="true">Jour 1</span>
+        <span class="renov__label renov__label--after" aria-hidden="true" data-renov-after-label>Structure refaite</span>
+        <span class="renov__handle" aria-hidden="true"></span>
+        <input class="renov__range" type="range" min="0" max="100" value="50" aria-label="Comparer avant et après travaux">
+      </div>
+      <ol class="renov__stages">
+        <li data-reveal><b>Le curage</b><span>On vide, on démonte, on remet le bâtiment à nu.</span></li>
+        <li data-reveal><b>La structure</b><span>Charpente reprise, couverture, verrières, murs et réseaux.</span></li>
+        <li data-reveal><b>Les sols</b><span>Sols techniques par zone, piste turf, miroirs.</span></li>
+        <li data-reveal><b>L'équipement</b><span>Matériel choisi avec vous, livré, monté, réglé.</span></li>
+      </ol>
+    </section>
+
+    <!-- BANDEAU : nos engagements -->
+    <section class="band" aria-label="Nos engagements">
+      <div class="band__item"><strong>1</strong><span>prix ferme, fixé après le relevé du bâtiment</span></div>
+      <div class="band__item"><strong>1</strong><span>seul interlocuteur pour tout le chantier</span></div>
+      <div class="band__item"><strong>0</strong><span>corps de métier à coordonner vous-même</span></div>
     </section>
 
     <!-- UNIVERS : la salle rénovée, zone par zone -->
@@ -661,11 +554,8 @@
   <script src="assets/vendor/lenis.min.js"></script>
   <script src="assets/vendor/gsap.min.js"></script>
   <script src="assets/vendor/ScrollTrigger.min.js"></script>
-  <script src="assets/js/hangar.js"></script>
   <script src="assets/js/zones.js"></script>
   <script src="assets/js/main.js"></script>
-  <script type="module">
-    if (window.KT3D) import('./assets/js/world.js').catch(function (e) { console.error(e); location.replace(location.pathname + '?no3d' + location.hash); });
-  </script>
+  <script src="assets/js/film.js"></script>
 </body>
 </html>
