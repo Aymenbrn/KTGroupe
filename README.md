@@ -4,20 +4,24 @@ Site vitrine statique (HTML, CSS, JS), sans étape de build.
 
 - `index.html` : toutes les sections (hero immersif « hangar → salle de sport », réalisations avant/après, approche, méthode, garanties, FAQ, mission, contact)
 - `assets/css/style.css` : design (palette du logo : ambre, rouge, bleu acier ; typos Bebas Neue + Inter)
-- `assets/js/film.js` : **hero film**, piloté au scroll. 300 images calculées dans Blender, dessinées sur un canvas fixe, en trois jeux : `assets/img/film/hd` (1600 × 900), `sd` (1120 × 630) et `portrait` (720 × 1280, cadré pour le téléphone). Les fichiers arrivent par passes (1 image sur 16, puis 1 sur 8…) ; seules les images proches de la lecture restent décodées. Les étapes sont dans `index.html` : textes dans `[data-stage]`, début de chaque étape dans `data-step` (part du film, de 0 à 1). La longueur du défilement est la hauteur de `.film` dans `style.css`. Mouvement réduit : la salle finie, sans défilement.
+- `assets/js/film.js` : **hero film**, piloté au scroll. 300 images calculées dans Blender, dessinées sur un canvas fixe, en trois jeux : `assets/img/film/hd` (1600 × 900), `sd` (1120 × 630) et `portrait` (720 × 1280, cadré pour le téléphone). Les fichiers arrivent par passes (1 image sur 16, puis 1 sur 8…) ; seules les images proches de la lecture restent décodées. Les étapes sont dans `index.html` : textes dans `[data-stage]`, début de chaque étape dans `data-step` (part du film, de 0 à 1). La longueur du défilement est la hauteur de `.film` dans `style.css`. Mouvement réduit : la salle finie, sans défilement. Au bout du film, une vidéo de 4 secondes (`assets/video/salle-hd.mp4`, `salle-portrait.mp4`) prend le relais en boucle : les sportifs continuent à s'entraîner.
 - `assets/3d/blender/hangar_film.py` : **la scène Blender du film**, entièrement construite en code (hangar, chantier, réseaux, sols, machines, espace bien-être) et habillée des matières Poly Haven de `assets/3d/textures` (CC0). Un seul plan-séquence, de T = 0 à 239. `KEYS` règle la caméra, `front()` l'avancée du chantier, `waves()` les sols et les peintures, `sky()` la lumière. Le script est exclu de la mise en ligne.
-- `assets/js/hangar.js`, `world.js`, `zones.js`, `assets/video` et `assets/img/hangar` : anciens heros, plus appelés par la page.
+- `assets/3d/blender/sportifs.py` : **les dix sportifs** (visage, peau, coiffure, tenue, mouvement en boucle). `LOOKS` règle leur allure, `MOVES` leurs mouvements ; leur place dans la salle est dans `people()` de `hangar_film.py`. Les corps (`assets/3d/sportifs/corps.npz`) viennent des données MakeHuman / MPFB2, licence CC0, et sont préparés par `tools/sportifs-corps.py`.
+- `assets/3d/blender/tissus.py` : simule les plis des vêtements. À relancer après tout changement de corps, de tenue ou de mouvement ; ses fichiers (`tissu_*.npz`) ne sont pas versionnés, et sans eux les vêtements restent lisses.
+- `assets/js/hangar.js`, `world.js`, `zones.js`, le reste de `assets/video` et `assets/img/hangar` : anciens heros, plus appelés par la page.
 
 ### Recalculer le film
 
 ```
 gltf-transform copy assets/3d/models/chantier/chariot.glb glb/chariot.glb      # décompresse le modèle
+blender --background --factory-startup --python assets/3d/blender/tissus.py -- assets/3d/sportifs      # plis des vêtements
 blender --background --factory-startup --python assets/3d/blender/hangar_film.py -- --gpu --glb glb --out hd --n 300 --w 1920 --h 1080 --spp 128
 blender --background --factory-startup --python assets/3d/blender/hangar_film.py -- --gpu --glb glb --out portrait --n 300 --w 720 --h 1280 --spp 128
 python3 tools/film-images.py hd portrait assets/img/film                       # PNG -> WebP
+tools/film-boucle.sh boucle-hd boucle-portrait                                 # boucle finale -> MP4
 ```
 
-`--list 0,84,239` calcule seulement ces instants ; `--blend scene.blend` enregistre la scène avec toute l'animation, à parcourir dans Blender (images 1 à 240).
+`--boucle 96` calcule à la place les 96 images de la boucle finale (24 images par seconde). `--list 0,84,239` calcule seulement ces instants ; `--blend scene.blend` enregistre la scène avec toute l'animation, à parcourir dans Blender (images 1 à 240).
 
 - `assets/js/main.js` : animations (GSAP + ScrollTrigger, défilement fluide Lenis), comparateurs avant/après, formulaire en 3 étapes
 - `assets/vendor/` : bibliothèques embarquées (GSAP 3.15, Lenis 1.3)

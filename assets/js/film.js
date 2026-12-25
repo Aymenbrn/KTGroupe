@@ -2,6 +2,7 @@
    Images calculées dans Blender (assets/3d/blender/hangar_film.py), dessinées sur un canvas fixe :
    le chantier avance quand on descend et recule quand on remonte.
    Trois jeux d'images : `hd` (grand écran), `sd` (petit écran ou économie de données), `portrait` (téléphone tenu droit).
+   Arrivé au bout, une vidéo de 4 s prend le relais en boucle : les sportifs continuent à s'entraîner.
    Mouvement réduit : la page s'ouvre sur la salle finie, sans défilement d'images. */
 (() => {
   const section = document.querySelector('[data-film]');
@@ -114,6 +115,22 @@
     last = key; dirty = false;
   }
 
+  /* ---------- Salle finie : la boucle vidéo part exactement de la dernière image du film ---------- */
+  const loopVideo = $('[data-film-loop]'), saver = (navigator.connection || {}).saveData;
+  let looping = false;
+  const setLoop = (f, on) => {
+    if (saver) return;
+    const src = loopVideo.dataset[portrait.matches ? 'portrait' : 'hd'];
+    if (f > .7 && loopVideo.getAttribute('src') !== src) { loopVideo.classList.remove('is-on'); loopVideo.src = src; loopVideo.preload = 'auto'; loopVideo.load(); looping = false; }
+    if (on === looping) return;
+    looping = on;
+    if (on) loopVideo.play().catch(() => { looping = false; });     // lecture refusée (économie d'énergie) : l'image fixe reste
+    else { loopVideo.classList.remove('is-on'); loopVideo.pause(); if (loopVideo.readyState) loopVideo.currentTime = 0; }
+  };
+  // On la montre dès sa première image, identique à la dernière du film : le passage ne se voit pas
+  const shown = () => { if (looping) loopVideo.classList.add('is-on'); };
+  loopVideo.addEventListener('playing', () => loopVideo.requestVideoFrameCallback ? loopVideo.requestVideoFrameCallback(shown) : shown());
+
   /* ---------- Scroll ---------- */
   let p = -1, stage = -2;
   const read = () => {
@@ -146,6 +163,7 @@
     const gap = target - cur;
     cur = Math.abs(gap) < .01 ? target : cur + gap * (1 - Math.pow(1 - .16, dt / 16.7));
     windowed(); paint();
+    setLoop(cur / (N - 1), visible && cur > N - 1.02);
     if (visible && (Math.abs(target - cur) > .01 || dirty && last < 0)) requestAnimationFrame(loop);
     else { running = false; prev = 0; }
   };
@@ -154,7 +172,7 @@
   addEventListener('resize', () => { start(); size(); p = -1; lastWin = -1; wake(); });
   new IntersectionObserver(([e]) => {
     visible = e.isIntersecting; document.body.classList.toggle('in-film', visible);
-    if (visible) wake();
+    if (visible) wake(); else setLoop(1, false);
   }, { rootMargin: '-72px 0px 0px 0px' }).observe(section);
 
   // Le bouton déroule le chantier jusqu'au bout ; chaque étape de la frise y mène directement
