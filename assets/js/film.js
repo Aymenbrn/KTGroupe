@@ -99,18 +99,27 @@
     dirty = true;
   };
   const below = i => { for (let j = i; j >= 0; j--) if (maps[j]) return j; return -1; };
+  /* Entre deux images, chacune suit le mouvement de la caméra (agrandissement et décalage mesurés par tools/film-mouvement.py) :
+     elles se recouvrent au lieu de se dédoubler. */
+  let moves = null;
+  fetch(section.dataset.path + 'mouvement.json').then(r => (r.ok ? r.json() : null)).then(m => { moves = m; dirty = true; wake(); }).catch(() => {});
+  const draw = (m, s, x, y) => ctx.drawImage(m, dx + dw * ((1 - s) / 2 + x), dy + dh * (1 - s) / 2 + dw * y, dw * s, dh * s);
   const above = i => { for (let j = i; j < N; j++) if (maps[j]) return j; return -1; };
   function paint() {
     let a = below(Math.floor(cur)), b = above(Math.ceil(cur));
     if (a < 0) a = b; if (b < 0) b = a;
     if (a < 0) return;
     let t = b > a ? (cur - a) / (b - a) : 0;
-    if (b - a > 2) { if (t > .5) a = b; t = 0; }                   // images éloignées : la plus proche, sans surimpression
-    const key = a * 1e4 + Math.round(t * 32) * 100 + (b - a);
-    if (key === last && !dirty) return;
-    ctx.globalAlpha = 1;
-    ctx.drawImage(maps[a], dx, dy, dw, dh);
-    if (t > .02 && b !== a) { ctx.globalAlpha = t; ctx.drawImage(maps[b], dx, dy, dw, dh); ctx.globalAlpha = 1; }
+    if (b - a > 1) { if (t > .5) a = b; t = 0; }                   // images éloignées : la plus proche
+    const key = a + t;
+    if (Math.abs(key - last) < .004 && !dirty) return;
+    const [s, x, y] = (t && moves && moves[set === 'portrait' ? 'portrait' : 'paysage'][a]) || [1, 0, 0];
+    const mix = clamp((t - .25) / .5), k = 1 + (s - 1) * t, q = k / s;     // fondu resserré ; q : l'image suivante ramenée en arrière
+    const one = () => draw(maps[a], k, x * t, y * t), two = () => draw(maps[b], q, x * (t - q), y * (t - q));
+    const [near, far, part] = mix < .5 ? [one, two, mix] : [two, one, 1 - mix];
+    if (t) far();                                                  // dessous, elle comble le bord que l'autre découvre en glissant
+    near();
+    if (part) { ctx.globalAlpha = part; far(); ctx.globalAlpha = 1; }
     if (last < 0) canvas.style.backgroundImage = 'none';
     last = key; dirty = false;
   }
@@ -132,13 +141,13 @@
   loopVideo.addEventListener('playing', () => loopVideo.requestVideoFrameCallback ? loopVideo.requestVideoFrameCallback(shown) : shown());
 
   /* ---------- Scroll ---------- */
-  let p = -1, stage = -2;
+  let p = -1, stage = -2, moved = 0;
   const read = () => {
     const np = clamp(-section.getBoundingClientRect().top / (run() || 1));
     if (np === p) return;
     p = np;
     const f = span(p, START, STOP);
-    target = Math.round(f * (N - 1));                              // à l'arrêt, toujours une image nette, jamais deux superposées
+    target = f * (N - 1); moved = performance.now();
     const out = span(p, .01, .06);
     intro.style.opacity = 1 - out;
     intro.style.transform = `translateY(${-out * 2}rem)`;
@@ -160,11 +169,12 @@
   const loop = now => {
     const dt = Math.min(64, now - (prev || now)); prev = now;
     read();
+    if (now - moved > 120) target = Math.round(target);             // scroll arrêté : on se pose sur une vraie image, parfaitement nette
     const gap = target - cur;
     cur = Math.abs(gap) < .01 ? target : cur + gap * (1 - Math.pow(1 - .16, dt / 16.7));
     windowed(); paint();
     setLoop(cur / (N - 1), visible && cur > N - 1.02);
-    if (visible && (Math.abs(target - cur) > .01 || dirty && last < 0)) requestAnimationFrame(loop);
+    if (visible && ((Math.abs(target - cur) > .01 || target % 1) || dirty && last < 0)) requestAnimationFrame(loop);
     else { running = false; prev = 0; }
   };
   function wake() { if (!running && visible) { running = true; requestAnimationFrame(loop); } }

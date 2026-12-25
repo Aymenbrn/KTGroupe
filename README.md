@@ -18,6 +18,7 @@ blender --background --factory-startup --python assets/3d/blender/tissus.py -- a
 blender --background --factory-startup --python assets/3d/blender/hangar_film.py -- --gpu --glb glb --out hd --n 300 --w 1920 --h 1080 --spp 128
 blender --background --factory-startup --python assets/3d/blender/hangar_film.py -- --gpu --glb glb --out portrait --n 300 --w 720 --h 1280 --spp 128
 python3 tools/film-images.py hd portrait assets/img/film                       # PNG -> WebP
+python3 tools/film-mouvement.py hd portrait assets/img/film/mouvement.json        # mouvement de caméra entre deux images (défilement sans image double)
 python3 tools/film-boucle.py boucle-hd stable-hd                               # boucle finale : supprime le scintillement (idem portrait)
 tools/film-boucle.sh stable-hd stable-portrait                                 # boucle finale -> MP4
 ```
