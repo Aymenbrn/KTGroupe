@@ -761,7 +761,7 @@ body.in-film .totop { opacity: 0; pointer-events: none; }
 /* Ouverture : le slogan sur toute la largeur, le texte et les boutons dessous */
 .film__intro, .film__end { position: relative; z-index: 3; width: 100%; padding: 6rem var(--pad) clamp(1.75rem, 5vh, 3.5rem); }
 .film__intro { will-change: opacity, transform; }
-.film__intro .hero__title { font-size: min(11.9vw, 25vh); line-height: .86; letter-spacing: -.005em; margin-left: -.03em; }
+.film__intro .hero__title { font-size: min(10vw, 21vh); line-height: .88; letter-spacing: -.005em; margin-left: -.03em; }
 .film__intro .hero__bottom { padding-top: clamp(1rem, 2.6vh, 1.75rem); border-top: 1px solid rgba(255,255,255,.22); align-items: center; }
 .film__intro[hidden], .film__end [hidden] { display: none; }
 
@@ -818,7 +818,7 @@ body.in-film .totop { opacity: 0; pointer-events: none; }
   .film .hero__bottom { grid-template-columns: 1fr; }
   .film__rail { gap: .35rem; }
   .film__rail button { font-size: .75rem; }
-  .film__intro .hero__title { font-size: 12.6vw; }
+  .film__intro .hero__title { font-size: 11.2vw; }
   .film__end .hero__title { font-size: 19vw; }
 }
 @media (max-aspect-ratio: 4/5) {
