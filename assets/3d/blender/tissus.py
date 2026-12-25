@@ -1,6 +1,6 @@
-"""Plis des vêtements : simule le tissu de chaque sportif sur sa boucle de 4 secondes (moteur « cloth » de Blender).
+"""Plis des vêtements : simule le tissu de chaque sportif sur sa boucle de 5 secondes (moteur « cloth » de Blender).
 blender --background --factory-startup --python tissus.py -- <dossier de sortie> [nom,nom…]
-Écrit tissu_<nom>.npz : positions des sommets (dixième de millimètre) pour les 96 phases, lues par sportifs.py."""
+Écrit tissu_<nom>.npz : positions des sommets (dixième de millimètre) pour chaque image de la boucle, lues par sportifs.py."""
 import math, os, sys, time
 import bpy, numpy as np
 from mathutils import Matrix
@@ -9,13 +9,13 @@ import sportifs as sp
 
 A = sys.argv[sys.argv.index('--') + 1:] if '--' in sys.argv else sys.argv[1:]
 OUT = A[0]; NAMES = A[1].split(',') if len(A) > 1 else [n for n in sp.LOOKS]
-N, RAMP, PRE, MIX = 96, 36, 20, 10                                  # boucle, mise en place, élan, fondu de fermeture
-v = sp.v3; S = bpy.context.scene; S.render.fps = 24
+N, RAMP, PRE, MIX = round(sp.PERIODE * sp.IPS), 45, 25, 12                                  # boucle, mise en place, élan, fondu de fermeture
+v = sp.v3; S = bpy.context.scene; S.render.fps = sp.IPS
 os.makedirs(OUT, exist_ok=True)
 
 
 def run(name):
-    t0 = time.time(); bpy.ops.wm.read_factory_settings(use_empty=True); S = bpy.context.scene; S.render.fps = 24; S.gravity = (0, 0, -9.81)
+    t0 = time.time(); bpy.ops.wm.read_factory_settings(use_empty=True); S = bpy.context.scene; S.render.fps = sp.IPS; S.gravity = (0, 0, -9.81)
     p = sp.Person(name, sp.LOOKS[name], S, tissu=False); loose = [o for o in p.objs if o.get('libre')]
     if not loose: return
     for o in p.objs:

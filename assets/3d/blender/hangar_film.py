@@ -16,17 +16,18 @@ from mathutils import Vector, Matrix, Euler
 ap = argparse.ArgumentParser()
 ap.add_argument('--glb', required=True)
 ap.add_argument('--out', default=os.path.join(tempfile.gettempdir(), 'film'))
-ap.add_argument('--n', type=int, default=300)
+ap.add_argument('--n', type=int, default=364)
 ap.add_argument('--from', dest='a', type=int, default=0)
 ap.add_argument('--to', dest='b', type=int, default=-1)
 ap.add_argument('--step', type=int, default=1)
 ap.add_argument('--list', default='', help='instants T séparés par des virgules (essais)')
 ap.add_argument('--w', type=int, default=1600)
 ap.add_argument('--h', type=int, default=900)
-ap.add_argument('--spp', type=int, default=48)
+ap.add_argument('--spp', type=int, default=48); ap.add_argument('--flou', type=int, default=1, help='poses moyennées par image de la boucle : flou de mouvement des sportifs')
 ap.add_argument('--blend', default='')
 ap.add_argument('--at', type=float, default=239)
 ap.add_argument('--boucle', type=int, default=0, help='calcule la boucle finale : N images, caméra fixe, sportifs en mouvement')
+ap.add_argument('--bande', default='', help='haut,bas (0 à 1) : hors de cette bande, la boucle reprend sa première image')
 ap.add_argument('--gpu', action='store_true')
 A = ap.parse_args(sys.argv[sys.argv.index('--') + 1:] if '--' in sys.argv else sys.argv[1:])
 
@@ -856,11 +857,11 @@ def equip():
 equip()
 
 # ---------------------------------------------------------------- sportifs : ils apparaissent en fondu quand la salle est prête
-BOUCLE = 96                                                        # images d'une boucle de 4 s
+sys.path.insert(0, HERE); import sportifs as sp
+BOUCLE = round(sp.PERIODE * sp.IPS)                                # images d'une boucle
 PHASE = [0.]                                                       # avance propre à la boucle finale (caméra arrêtée)
 PEOPLE = []
 def people():
-    sys.path.insert(0, HERE); import sportifs as sp
     v = sp.v3; q90 = math.pi / 2; z = .022
     def fcopy(me):                                                 # copie dont l'opacité suit celle de la personne
         me = me.copy()
@@ -881,7 +882,7 @@ def people():
         if name == 'kettlebell': H['k'] = prop(kettle(.115), p)
         if name in ('halteres', 'couche'): H['l'], H['r'] = (prop(DBL if name == 'halteres' else DBH, p) for _ in 'lr')
         if name[:4] == 'velo': H['c'] = obj(CR, parent=p.root); H['pl'], H['pr'] = obj(ped, parent=p.root), obj(ped, parent=p.root); 
-        n, o0, ta = (5, 0., 221.5) if name == 'velo1' else (6, .03, 223.1)
+        n, o0, ta = (6, 0., 221.5) if name == 'velo1' else (7, .03, 223.1)
         def f(T, p=p, name=name, t0=t0, move=move, H=H, n=n, o0=o0, ta=ta):
             a = sm(ramp(T, t0, t0 + 7)); p.alpha(a); t = (T - 239) * 299 / 239 / BOUCLE + PHASE[0]
             if name == 'squat': rest.color = (1, 1, 1, 1 - a); rest.hide_render = T <= 186 or a >= .997
@@ -1194,9 +1195,24 @@ def bake():
 if A.blend:
     S.name = 'KT Groupe - hangar'; bake(); S.frame_set(int(A.at) + 1); bpy.ops.file.pack_all(); bpy.ops.wm.save_as_mainfile(filepath=os.path.abspath(A.blend), compress=True); print('BLEND', len(S.objects)); sys.exit()
 import time
-jobs = [(f't{float(t):05.1f}', float(t)) for t in A.list.split(',')] if A.list else [(f'{k + 1:03d}', k * 239 / (A.n - 1)) for k in range(A.a, (A.b if A.b >= 0 else A.n - 1) + 1, A.step)]
+DOUBLE = 64                                                        # début du film (la caméra avance vite) : une image de plus entre deux ; même valeur que data-double dans index.html
+instant = lambda k: (k / 2 if k < 2 * DOUBLE else k - DOUBLE) * 239 / (A.n - 1 - DOUBLE)
+jobs = [(f't{float(t):05.1f}', float(t)) for t in A.list.split(',')] if A.list else [(f'{k + 1:03d}', instant(k)) for k in range(A.a, (A.b if A.b >= 0 else A.n - 1) + 1, A.step)]
 if A.boucle: jobs = [(f'{k + 1:03d}', 239. + 1e-9 * k) for k in range(A.a, (A.b if A.b >= 0 else A.boucle - 1) + 1, A.step)]
 for name, T in jobs:
     f = os.path.join(A.out, name + '.png')
     if os.path.exists(f): continue
-    t = time.time(); PHASE[0] = (int(name) - 1) / A.boucle if A.boucle else 0.; apply(min(T, 239)); C.seed = int(T * 100) + (int(name) if A.boucle else 0); S.render.filepath = f; bpy.ops.render.render(write_still=True); print('OK', name, round(time.time() - t, 1), flush=True)
+    t = time.time(); n = A.flou if A.boucle else 1; parts = []; first = os.path.join(A.out, '001.png')
+    band = [float(x) for x in A.bande.split(',')] if A.boucle and A.bande and name != '001' else None
+    S.render.use_border = bool(band); S.render.use_crop_to_border = False
+    if band: S.render.border_min_x, S.render.border_max_x, S.render.border_min_y, S.render.border_max_y = 0, 1, 1 - band[1], 1 - band[0]
+    for j in range(n):                                             # obturateur ouvert la moitié du temps d'une image
+        PHASE[0] = (int(name) - 1 + (j / n - .5 + .5 / n) * .5) / A.boucle if A.boucle else 0.; apply(min(T, 239)); C.seed = j + 1 if A.boucle else int(T * 100)      # boucle : même tirage à chaque image, les ombres ne fourmillent pas
+        S.render.filepath = f if n == 1 else f[:-4] + f'.{j}.png'; bpy.ops.render.render(write_still=True); parts.append(S.render.filepath)
+    if n > 1 or band:
+        def pixels(q): im = bpy.data.images.load(q); im.colorspace_settings.name = 'Non-Color'; a = np.empty(len(im.pixels), np.float32); im.pixels.foreach_get(a); bpy.data.images.remove(im); return a.reshape(A.h, A.w, 4)
+        px = sum(pixels(q) for q in parts) / n
+        for q in parts: os.remove(q)
+        if band: y = 1 - (np.arange(A.h) + .5) / A.h; m = np.clip(np.minimum(y - band[0], band[1] - y) * A.h / 24 - .1, 0, 1)[:, None, None]; px = px * m + pixels(first) * (1 - m)      # raccord fondu sur 24 lignes
+        im = bpy.data.images.new('moyenne', A.w, A.h, alpha=False); im.colorspace_settings.name = 'Non-Color'; im.pixels.foreach_set(px.astype(np.float32).ravel()); im.filepath_raw = f; im.file_format = 'PNG'; im.save(); bpy.data.images.remove(im)
+    print('OK', name, round(time.time() - t, 1), flush=True)

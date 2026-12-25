@@ -1,5 +1,5 @@
 """Stabilise la boucle de la salle finie : film-boucle.py <images calculées> <dossier de sortie>
-Caméra fixe : tout ce qui ne bouge pas prend la moyenne des 96 images, le grain du rendu ne scintille plus."""
+Caméra fixe : tout ce qui ne bouge pas prend la moyenne de toutes les images, le grain du rendu ne scintille plus."""
 import glob, os, sys
 from multiprocessing import Pool
 import numpy as np

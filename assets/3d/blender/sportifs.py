@@ -1,5 +1,5 @@
 """Sportifs de la salle finie : corps MakeHuman (CC0, assets/3d/sportifs/corps.npz) habillés, coiffés,
-chaussés et animés ici. Utilisé par hangar_film.py ; chaque mouvement boucle en 4 secondes.
+chaussés et animés ici. Utilisé par hangar_film.py ; chaque mouvement boucle en 5 secondes.
 Repère d'une personne : regard vers -Y, gauche vers +X, sol à z = 0."""
 import math, os, random
 import bpy, numpy as np
@@ -8,6 +8,8 @@ from mathutils.bvhtree import BVHTree
 
 HERE = os.path.dirname(os.path.abspath(__file__))
 DATA = np.load(os.path.join(HERE, '..', 'sportifs', 'corps.npz'))
+CAPT = {k: v for k, v in np.load(os.path.join(HERE, '..', 'sportifs', 'mouvements.npz')).items()}   # mouvements captés
+PERIODE, IPS = 5., 30                                             # durée d'une boucle (s), images par seconde
 BONES = [str(b) for b in DATA['bones']]; PAR = {b: str(p) for b, p in zip(BONES, DATA['parents'])}; BI = {b: i for i, b in enumerate(BONES)}
 ORDER = []
 def _o(p):
@@ -195,7 +197,9 @@ class Person:
             for it in range(30):
                 A = np.zeros_like(V); c = np.zeros(len(V))
                 for i, j in ((0, 1), (1, 0)): np.add.at(A, be[:, i], V[be[:, j]]); np.add.at(c, be[:, i], 1)
-                m = c >= 2; V[m] = V[m] * .5 + A[m] / c[m, None] * .5
+                m = c >= 2; q = V[m] * .5 + A[m] / c[m, None] * .5
+                if src == 'helper-tights': V[m, 2] = q[:, 2]           # l'ourlet s'égalise en hauteur, sans se resserrer sur la jambe
+                else: V[m] = q
                 if it % 5 == 4 and src == 'body':                  # l'ourlet reste posé sur la peau
                     for i in ids: V[i] = np.array(skin_.find_nearest(Vector(V[i]))[0])
         N = s.normals(src); V = V + N * off(s.V)[:, None]; u = np.unique(f)
@@ -303,13 +307,13 @@ class Person:
             ss = np.array([0, .03, .10, .20, .30, .40, .52, .64, .76, .87, .95, 1.]); K = 22
             def wid(q): sel = np.abs(x - (x0 + q * Ls)) < .022; yy = y[sel] if sel.any() else y[np.abs(x - (x0 + q * Ls)).argsort()[:6]]; return yy.min(), yy.max()
             top = np.interp(ss, [0, .06, .14, .30, .42, .55, .70, .85, .95, 1], [.052, .078, .094, .098, .088, .068, .052, .044, .036, .020]) * Ls / .29; ws = [wid(q) for q in np.clip(ss, .04, .95)]; ends = np.interp(ss, [0, .03, .10, .87, .95, 1], [.45, .78, 1, 1, .80, .38])
-            for nm, z0, extra, mat in (('chaussure', .004, .004, up), ('semelle', -SOLE, .009, so)):
+            for nm, z0, extra, mat in (('chaussure', .004, .004, up), ('semelle', -SOLE, .005, so)):
                 P, Fc = [], []
                 for q, h, (l, r), e in zip(ss, top, ws, ends):
                     c = (l + r) / 2; hw = ((r - l) / 2 + extra) * e; rk = .020 * clamp((q - .78) / .22) ** 2 + .007 * clamp((.08 - q) / .08)
                     for k in range(K):
                         t = 2 * math.pi * k / K; cx, sz = math.cos(t), math.sin(t); f = lambda v, p: math.copysign(abs(v) ** p, v)
-                        if nm == 'semelle': hh = (.030 + .010 * (1 - q)) / 2; yy, zz = c + hw * f(cx, .35), z0 + rk + hh + hh * f(sz, .4)
+                        if nm == 'semelle': hh = (.026 + .008 * (1 - q)) / 2; yy, zz = c + hw * f(cx, .35), z0 + rk + hh + hh * f(sz, .4)
                         else: hh = (h - z0) / 2; tap = 1 - .52 * clamp((sz + .1) / 1.1) ** 1.5; yy, zz = c + hw * f(cx, .75) * tap, z0 + rk * .8 + hh + hh * f(sz, .8)
                         P.append(o + d * (x0 + q * Ls) + w * yy + v3(0, 0, zz))
                 n = len(ss)
@@ -405,14 +409,14 @@ class Person:
             for a in 'lr': sg = 1 if a == 'l' else -1; p['prise_' + a] = (s.bar + v3(sg * .04, 0, 0), d, v3(0, math.cos(th), -math.sin(th))); p['coude_' + a] = v3(sg * .45, math.cos(th), -math.sin(th))
         for a in 'lr':
             sg = 1 if a == 'l' else -1; C, U, E, W = 'clavicle_' + a, 'upperarm_' + a, 'lowerarm_' + a, 'hand_' + a
-            D[C] = ch @ rot((0, 1, 0), -sg * math.radians(p.get('epaule_' + a, p.get('epaule', 0)))) @ rot((0, 0, 1), -sg * math.radians(p.get('epaule_av', 0))); X[C] = at('spine_03', C); X[U] = at(C, U)
+            D[C] = ch @ (p['clav_' + a] if 'clav_' + a in p else np.eye(3)) @ rot((0, 1, 0), -sg * math.radians(p.get('epaule_' + a, p.get('epaule', 0)))) @ rot((0, 0, 1), -sg * math.radians(p.get('epaule_av', 0))); X[C] = at('spine_03', C); X[U] = at(C, U)
             f0, n0 = s.hinge['hand' + a]; grip = p.get('prise_' + a); l1, l2 = np.linalg.norm(H[E] - H[U]), np.linalg.norm(H[W] - H[E]); Rh = None
             if grip is not None:                                   # prise : centre, direction des doigts, sens de la paume
                 g, f1, n1 = grip[:3]; Rh = frame(f1, n1) @ frame(f0, n0).T; w = g - Rh @ (H['middle_01_' + a] - H[W] + n0 * .026 + f0 * -.004)
             else: w = X[U] + p['bras_' + a][0] * l1 + p['bras_' + a][1] * l2
             pole = nz(p['coude_' + a]) if ('coude_' + a) in p else nz(p['bras_' + a][0] - p['bras_' + a][1] * .999)
             s.limb(D, X, U, E, W, w, pole, s.hinge['arm' + a], l1, l2)
-            if Rh is None: Rh = D[E] @ p.get('main_' + a, np.eye(3))
+            if Rh is None: Rh = frame(*p['paume_' + a]) @ frame(f0, n0).T if 'paume_' + a in p else D[E] @ p.get('main_' + a, np.eye(3))
             ax = nz(X[W] - X[E]); tw = twist(Rh @ D[E].T, ax); D[E] = rot(ax, tw * .5) @ D[E]; D[W] = Rh
             cu = p.get('doigts', .5)
             for fi in ('index', 'middle', 'ring', 'pinky', 'thumb'):
@@ -436,8 +440,8 @@ class Person:
         s.X, s.D = X, D
     def folds(s, t):
         """plis simulés à la phase t (en tours de boucle)"""
-        x = (t % 1) * 96; i = int(x); f = x - i
-        return [(o, ((A[i % 96] * (1 - f) + A[(i + 1) % 96] * f) / 1e4).astype(np.float32)) for o, A in getattr(s, 'cloths', [])]
+        n = round(PERIODE * IPS); x = (t % 1) * n; i = int(x); f = x - i
+        return [(o, ((A[i % n] * (1 - f) + A[(i + 1) % n] * f) / 1e4).astype(np.float32)) for o, A in getattr(s, 'cloths', [])]
     def drape(s, t):
         for o, V in s.folds(t): o.data.vertices.foreach_set('co', V.ravel()); o.data.update()
     def limb(s, D, X, U, E, W, w, pole, h0, l1, l2):
@@ -539,9 +543,40 @@ def pullup(p, t, bar):
     return P
 
 
+def mocap(p, t, clip, tours, miroir=False, bras=True):
+    """mouvement capté, adapté aux proportions de la personne ; `tours` : nombre de passages du clip par boucle"""
+    n = len(CAPT[clip + '/R/bassin']); x = (t * tours % 1) * n; i = int(x) % n; u = x - int(x); M = np.diag([-1., 1, 1]); K = lambda k: k[:-1] + ('r' if k[-1] == 'l' else 'l') if miroir and k[-2:-1] == '_' else k
+    def Ro(k): A = CAPT[f'{clip}/R/{K(k)}']; q = A[i] * (1 - u) + A[(i + 1) % n] * u; a, _, b = np.linalg.svd(q); q = a @ b; return M @ q @ M if miroir else q
+    def Po(k, g='P'): A = CAPT[f'{clip}/{g}/{K(k)}'].astype(float); q = A if g == '0' else A[i] * (1 - u) + A[(i + 1) % n] * u; return q * [-1, 1, 1] if miroir else q
+    ln = lambda a, b: np.linalg.norm(Po(a, '0') - Po(b, '0')); k = p.leg / (ln('hanche_l', 'genou_l') + ln('genou_l', 'cheville_l')); z0 = Po('cheville_l', '0')[2]
+    sol = lambda q: v3(q[0] * k, q[1] * k, p.ankle + (q[2] - z0) * k)
+    B, d1, d2, d3, c, h = (Ro(q) for q in ('bassin', 'dos1', 'dos2', 'dos3', 'cou', 'tete')); P = {'bassin': sol((Po('hanche_l') + Po('hanche_r')) / 2), 'bassin_r': B, 'dos': (B.T @ d1, d1.T @ d2, d2.T @ d3), 'cou': d3.T @ c, 'tete': c.T @ h}
+    for a in 'lr':
+        sg = 1 if a == 'l' else -1; H_, G, F_ = Po('hanche_' + a), Po('genou_' + a), Po('cheville_' + a); fd = Ro('pied_' + a); P['cheville_' + a] = sol(F_); P['pied_' + a] = fd; P['orteils_' + a] = Ro('orteils_' + a); P['genou_' + a] = nz(G - (H_ + F_) / 2 + .03 * (fd @ v3(0, -1, 0)))
+        if bras:
+            S_, E_, W_ = Po('epaule_' + a), Po('coude_' + a), Po('poignet_' + a); hr = Ro('main_' + a); P['clav_' + a] = d3.T @ Ro('clav_' + a); P['bras_' + a] = (nz(E_ - S_), nz(W_ - E_)); P['coude_' + a] = nz(E_ - (S_ + W_) / 2 + v3(0, .02, 0)); P['paume_' + a] = (hr @ v3(sg, 0, 0), hr @ v3(0, 0, -1))
+    P['doigts'] = .55; return P
+def course(p, t, miroir=False):
+    P = mocap(p, t, 'course', 2, miroir); w = Sn(t * 12); P['queue'] = RX(-10 + 14 * w) @ RY(9 * Sn(t * 6)); return P
+def marche(p, t, n=4):
+    """jambes et bassin captés, bras balancés en opposition"""
+    P = mocap(p, t, 'marche', n, bras=False); fw = [P['cheville_' + a][1] - P['bassin'][1] for a in 'lr']; P['doigts'] = .35; ty = P['bassin_r']; P['dos'] = (RX(1), RX(1) @ ty.T @ RX(1), RX(1)); P['cou'] = RX(3); P['tete'] = RX(2)
+    for a, y in zip('lr', fw[::-1]): sg = 1 if a == 'l' else -1; up = clamp(-y / .42, -1.2, 1.2) * 24; R = RX(-up); P['bras_' + a] = (nz(R @ v3(sg * .15, 0, -1)), nz(R @ RX(-16 - 9 * max(0, up / 24)) @ v3(sg * .04, 0, -1))); P['coude_' + a] = nz(R @ v3(sg * .15, 1, 0))
+    return P
+def squat_capte(p, t):
+    P = mocap(p, t, 'squat', 2, bras=False); P['barre'] = True; P['doigts'] = .9; P['epaule'] = 7; P['epaule_av'] = -12; return P
+def vie(f, souffle=2, regard=1.):
+    """respiration, regard et petits transferts de poids, différents pour chacun"""
+    def g(p, t):
+        P = f(p, t); r = random.Random(p.name + 'vie'); a = [r.random() for _ in range(8)]; W = lambda k, i: Sn(k * t + a[i]) + .5 * Sn((k + 1) * t + a[i + 1])
+        b = Sn(souffle * t + a[7]); d = P.get('dos', (np.eye(3),) * 3); P['dos'] = (d[0], d[1] @ RX(-.5 * b), d[2] @ RX(-.9 * b) @ RZ(.8 * W(1, 0))); P['epaule'] = P.get('epaule', 0) + .9 * b
+        P['cou'] = P.get('cou', np.eye(3)) @ RZ(1.6 * regard * W(1, 2)) @ RX(.8 * W(2, 3)); P['tete'] = P.get('tete', np.eye(3)) @ RZ(2.2 * regard * W(1, 3)) @ RY(1.1 * W(1, 4)) @ RX(1.2 * W(2, 5)); return P
+    return g
+
+
 CRANK, SEAT, BARS, PULL = v3(0, 0, .30), v3(0, .28, .99), v3(.22, -.47, 1.05), v3(0, 0, 2.37)
 MOVES = {
-    'halteres': lambda p, t: curls(p, t), 'kettlebell': lambda p, t: swing(p, t, 3), 'squat': lambda p, t: squat(p, t + .15), 'couche': lambda p, t: press(p, t + .5), 'traction': lambda p, t: pullup(p, t + .3, PULL),
-    'course2': lambda p, t: stride(p, t, 6), 'course1': lambda p, t: stride(p, t + .06, 5), 'course3': lambda p, t: stride(p, t, 4, True),
-    'velo1': lambda p, t: cycling(p, t, 5, CRANK, SEAT, BARS), 'velo2': lambda p, t: cycling(p, t + .03, 6, CRANK, SEAT, BARS),
+    'halteres': vie(lambda p, t: curls(p, t * 2)), 'kettlebell': vie(lambda p, t: swing(p, t, 4), 4, .4), 'squat': vie(lambda p, t: squat_capte(p, t + .15), 2, .4), 'couche': vie(lambda p, t: press(p, t * 2 + .5), 2, .3), 'traction': vie(lambda p, t: pullup(p, t * 2 + .3, PULL), 2, .4),
+    'course2': vie(lambda p, t: course(p, t, True), 3, .8), 'course1': vie(lambda p, t: course(p, t + .16), 3, .8), 'course3': vie(lambda p, t: marche(p, t), 2),
+    'velo1': vie(lambda p, t: cycling(p, t, 6, CRANK, SEAT, BARS), 3, .7), 'velo2': vie(lambda p, t: cycling(p, t + .03, 7, CRANK, SEAT, BARS), 3, .7),
 }

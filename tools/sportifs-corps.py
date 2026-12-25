@@ -26,6 +26,7 @@ FACES = {
     'velo2': (.36, {'head/head-rectangular': .3, 'nose/nose-scale-vert-incr': .3, 'nose/nose-point-down': .3, 'cheek/*-cheek-inner-decr': .4, 'chin/chin-jaw-drop-incr': .2}),
     'traction': (.16, {'head/head-triangular': .4, 'nose/nose-scale-horiz-incr': .2, 'chin/chin-prominent-incr': .3, 'cheek/*-cheek-bones-incr': .4}),
 }
+TETE = .92
 T = os.path.join(SRC, 'targets')
 V, VT, F, FT, grp = [], [], [], [], ''
 keep = ('body', 'helper-tights', 'helper-l-eye', 'helper-r-eye', 'helper-hair')
@@ -89,8 +90,14 @@ for name, (g, mu, we, race, height, prop, cup) in PEOPLE.items():
     if g == 'female': P += target('breast/nipple-size-decr') + target('breast/nipple-point-decr')
     for q in ('left', 'right'): P += .13 * target(f'expression/units/{rmain}/eye-{q}-closure')                    # regard posé, paupières détendues
     P += .25 * target(f'expression/units/{rmain}/eyebrows-left-down') + .20 * target(f'expression/units/{rmain}/eyebrows-right-down')
+    dess = max(0., (mu - .5) * 2) * (.45 if g == 'female' else 1.)                                                # muscles dessinés selon l'entraînement
+    for q in 'lr':
+        for k, w in (('arms/{}-upperarm-shoulder-muscle-incr', .55), ('arms/{}-upperarm-muscle-incr', .50), ('arms/{}-lowerarm-muscle-incr', .45), ('legs/{}-upperleg-muscle-incr', .35), ('legs/{}-lowerleg-muscle-incr', .50)): P += dess * w * target(k.format(q))
+    P += dess * .45 * target('torso/torso-muscle-dorsi-incr') + (dess * .40 * target('torso/torso-muscle-pectoral-incr') if g == 'male' else 0)
     P = np.stack([P[:, 0], -P[:, 2], P[:, 1]], 1)                  # repère Blender, visage vers -Y
     b = P[:13380]; P[:, 2] -= b[:, 2].min(); P *= height / (b[:, 2].max() - b[:, 2].min())
+    c = joint(P, rig['head']['head']); y0 = joint(P, rig['neck_01']['head'])[2]; u = np.clip((P[:, 2] - y0) / (c[2] - y0), 0, 1)     # tête au 1/7,5 de la taille, comme un adulte
+    u = np.where(np.hypot(P[:, 0], P[:, 1] - c[1]) < .19, u * u * (3 - 2 * u), 0)[:, None]; P += (c + (P - c) * TETE - P) * u
     for _ in range(30): P[AREO] = P[RING].mean(1) * .5 + P[AREO] * .5     # poitrine lisse : elle est toujours couverte
     pts[name] = P
     out['J_' + name] = np.array([[joint(P, rig[k]['head']), joint(P, rig[k]['tail'])] for k in bones], np.float32)
