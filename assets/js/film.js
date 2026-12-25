@@ -2,7 +2,7 @@
    Images calculées dans Blender (assets/3d/blender/hangar_film.py), dessinées sur un canvas fixe :
    le chantier avance quand on descend et recule quand on remonte.
    Trois jeux d'images : `hd` (grand écran), `sd` (petit écran ou économie de données), `portrait` (téléphone tenu droit).
-   Arrivé au bout, une vidéo de 4 s prend le relais en boucle : les sportifs continuent à s'entraîner.
+   Arrivé au bout, une vidéo de 5 s prend le relais en boucle : les sportifs continuent à s'entraîner.
    Mouvement réduit : la page s'ouvre sur la salle finie, sans défilement d'images. */
 (() => {
   const section = document.querySelector('[data-film]');
@@ -33,10 +33,10 @@
   const scrollToY = (y, d = 1.4) => (window.KTLenis ? window.KTLenis.scrollTo(y, { duration: d, easing: t => (d > 3 ? t : 1 - Math.pow(1 - t, 3)) }) : scrollTo({ top: y, behavior: 'smooth' }));
 
   /* ---------- Images ----------
-     Tous les fichiers sont téléchargés par passes (1 sur 16, puis 1 sur 8…), mais seules les images proches
+     Tous les fichiers sont téléchargés par passes (1 sur 16, puis 1 sur 8…), avec priorité à ce qui vient juste devant la lecture, mais seules les images proches
      de la position de lecture restent décodées : la mémoire reste stable et rien ne se décode pendant le dessin. */
   const NEAR = 20, KEEP = 34, COARSE = 16;
-  let set = '', gen = 0, blobs, maps, busy, order, next, loaded;
+  let set = '', gen = 0, blobs, maps, busy, asked, order, next, loaded;
   const pickSet = () => {
     const c = navigator.connection || {}, small = innerWidth * Math.min(devicePixelRatio || 1, 2) <= 1100 || c.saveData;
     return portrait.matches ? 'portrait' : small ? 'sd' : 'hd';
@@ -45,17 +45,26 @@
     const s = pickSet(); if (s === set) return;
     set = s; gen++;
     if (maps) maps.forEach(m => m && m.close());
-    blobs = new Array(N); maps = new Array(N); busy = new Uint8Array(N); order = []; next = 0; loaded = 0;
+    blobs = new Array(N); maps = new Array(N); busy = new Uint8Array(N); asked = new Uint8Array(N); order = []; next = 0; loaded = 0;
     const seen = new Uint8Array(N), add = i => { if (!seen[i]) { seen[i] = 1; order.push(i); } };
     for (let i = 0; i < 6; i++) add(i);
     add(N - 1);
     for (let step = COARSE; step >= 1; step /= 2) for (let i = 0; i < N; i += step) add(i);
     play.classList.remove('is-loaded');
-    for (let k = 0; k < 6; k++) pump(gen);
+    for (let k = 0; k < 10; k++) pump(gen);
+  };
+  const pick = () => {
+    if (next > N / COARSE + 7) {                                   // l'ensemble est couvert : d'abord les 48 images à venir, de plus en plus serrées
+      const c = Math.round(cur), way = target < cur - 1 ? -1 : 1;
+      for (let step = 4; step >= 1; step /= 2) for (let d = 0; d < 48; d++) { const i = c + way * d; if (i >= 0 && i < N && i % step === 0 && !asked[i]) return i; }
+    }
+    while (next < order.length && asked[order[next]]) next++;
+    return next < order.length ? order[next] : -1;
   };
   const pump = g => {
-    if (g !== gen || next >= order.length) return;
-    const i = order[next++];
+    if (g !== gen) return;
+    const i = pick(); if (i < 0) return;
+    asked[i] = 1;
     fetch(`${section.dataset.path}${set}/${String(i + 1).padStart(3, '0')}.webp`)
       .then(r => (r.ok ? r.blob() : Promise.reject()))
       .then(b => {
@@ -103,6 +112,11 @@
      elles se recouvrent au lieu de se dédoubler. */
   let moves = null;
   fetch(section.dataset.path + 'mouvement.json').then(r => (r.ok ? r.json() : null)).then(m => { moves = m; dirty = true; wake(); }).catch(() => {});
+  const travel = (a, c) => {                                       // mouvement cumulé de l'image a jusqu'à l'instant c, même si des images manquent encore
+    const m = moves && moves[set === 'portrait' ? 'portrait' : 'paysage']; let k = 1, x = 0, y = 0;
+    for (let i = a; m && i < c; i++) { const t = Math.min(1, c - i), [s, u, v] = m[i], r = 1 + (s - 1) * t; k *= r; x = x * r + u * t; y = y * r + v * t; }
+    return [k, x, y];
+  };
   const draw = (m, s, x, y) => ctx.drawImage(m, dx + dw * ((1 - s) / 2 + x), dy + dh * (1 - s) / 2 + dw * y, dw * s, dh * s);
   const above = i => { for (let j = i; j < N; j++) if (maps[j]) return j; return -1; };
   function paint() {
@@ -110,12 +124,11 @@
     if (a < 0) a = b; if (b < 0) b = a;
     if (a < 0) return;
     let t = b > a ? (cur - a) / (b - a) : 0;
-    if (b - a > 1) { if (t > .5) a = b; t = 0; }                   // images éloignées : la plus proche
-    const key = a + t;
+    const key = a + (b - a) * t;
     if (Math.abs(key - last) < .004 && !dirty) return;
-    const [s, x, y] = (t && moves && moves[set === 'portrait' ? 'portrait' : 'paysage'][a]) || [1, 0, 0];
-    const mix = clamp((t - .25) / .5), k = 1 + (s - 1) * t, q = k / s;     // fondu resserré ; q : l'image suivante ramenée en arrière
-    const one = () => draw(maps[a], k, x * t, y * t), two = () => draw(maps[b], q, x * (t - q), y * (t - q));
+    const [k, x, y] = travel(a, cur), [s, u, v] = travel(a, b), q = k / s;     // q : l'image suivante ramenée en arrière
+    const mix = clamp((t - .5) * 2 / Math.sqrt(b - a || 1) + .5);  // fondu resserré autour du milieu
+    const one = () => draw(maps[a], k, x, y), two = () => draw(maps[b], q, x - u * q, y - v * q);
     const [near, far, part] = mix < .5 ? [one, two, mix] : [two, one, 1 - mix];
     if (t) far();                                                  // dessous, elle comble le bord que l'autre découvre en glissant
     near();
@@ -171,7 +184,7 @@
     read();
     if (now - moved > 120) target = Math.round(target);             // scroll arrêté : on se pose sur une vraie image, parfaitement nette
     const gap = target - cur;
-    cur = Math.abs(gap) < .01 ? target : cur + gap * (1 - Math.pow(1 - .16, dt / 16.7));
+    cur = Math.abs(gap) < .01 ? target : cur + gap * (1 - Math.pow(1 - .12, dt / 16.7));
     windowed(); paint();
     setLoop(cur / (N - 1), visible && cur > N - 1.02);
     if (visible && ((Math.abs(target - cur) > .01 || target % 1) || dirty && last < 0)) requestAnimationFrame(loop);
