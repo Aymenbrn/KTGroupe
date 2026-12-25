@@ -13,7 +13,12 @@
   const stages = [...section.querySelectorAll('[data-stage]')];
   const steps = [...section.querySelectorAll('[data-step]')];
   const from = steps.map(b => +b.dataset.step).concat(1);        // début de chaque étape, en part du film
-  const N = +section.dataset.frames;
+  // Le film compte 299 pas de caméra ; `densite` dit combien d'images chaque pas contient, davantage là où la caméra va vite
+  const DENSITY = section.dataset.densite.split(',').map(q => q.split(':').map(Number));
+  const LAST = DENSITY[DENSITY.length - 1][1];
+  const place = g => { let a = 0, k = 0; for (const [d, b] of DENSITY) { if (g <= b) return k + (g - a) * d; k += (b - a) * d; a = b; } return k; };     // pas -> image
+  const stepOf = i => { let a = 0, k = 0; for (const [d, b] of DENSITY) { const n = (b - a) * d; if (i <= k + n) return a + (i - k) / d; k += n; a = b; } return LAST; };     // image -> pas
+  const N = place(LAST) + 1;
   const clamp = (v, a = 0, b = 1) => Math.min(b, Math.max(a, v));
   const span = (p, a, b) => clamp((p - a) / (b - a));
   const portrait = matchMedia('(max-aspect-ratio: 4/5)');
@@ -35,7 +40,7 @@
   /* ---------- Images ----------
      Tous les fichiers sont téléchargés par passes (1 sur 16, puis 1 sur 8…), avec priorité à ce qui vient juste devant la lecture, mais seules les images proches
      de la position de lecture restent décodées : la mémoire reste stable et rien ne se décode pendant le dessin. */
-  const NEAR = 20, KEEP = 34, COARSE = 16;
+  const NEAR = 16, KEEP = 24, COARSE = 16;
   let set = '', gen = 0, blobs, maps, busy, asked, order, next, loaded;
   const pickSet = () => {
     const c = navigator.connection || {}, small = innerWidth * Math.min(devicePixelRatio || 1, 2) <= 1100 || c.saveData;
@@ -54,9 +59,9 @@
     for (let k = 0; k < 10; k++) pump(gen);
   };
   const pick = () => {
-    if (next > N / COARSE + 7) {                                   // l'ensemble est couvert : d'abord les 48 images à venir, de plus en plus serrées
+    if (next > N / COARSE + 7) {                                   // l'ensemble est couvert : d'abord ce qui arrive, de plus en plus serré
       const c = Math.round(cur), way = target < cur - 1 ? -1 : 1;
-      for (let step = 4; step >= 1; step /= 2) for (let d = 0; d < 48; d++) { const i = c + way * d; if (i >= 0 && i < N && i % step === 0 && !asked[i]) return i; }
+      for (const [step, ahead] of [[8, 160], [4, 96], [2, 64], [1, 48]]) for (let d = 0; d < ahead; d++) { const i = c + way * d; if (i >= 0 && i < N && i % step === 0 && !asked[i]) return i; }
     }
     while (next < order.length && asked[order[next]]) next++;
     return next < order.length ? order[next] : -1;
@@ -77,7 +82,8 @@
       .catch(() => {})
       .finally(() => pump(g));
   };
-  const wanted = i => i % COARSE === 0 || i === N - 1 || Math.abs(i - cur) <= NEAR || Math.abs(i - target) <= NEAR;
+  let stride = 1;                                                  // défilement rapide : une image sur 2, 4 ou 8, jamais plus que le décodage n'en suit
+  const wanted = i => i % COARSE === 0 || i === N - 1 || Math.abs(i - cur) <= (i % stride ? 1 : NEAR * stride) || Math.abs(i - target) <= NEAR;
   const decode = i => {
     if (!blobs[i] || maps[i] || busy[i]) return;
     busy[i] = 1; const g = gen;
@@ -88,14 +94,16 @@
   };
   let lastWin = -1;
   const windowed = () => {                                         // décode autour de la lecture, libère le reste
-    const c = Math.round(cur); if (c === lastWin) return; lastWin = c;
-    for (let d = 0; d <= NEAR; d++) { if (c + d < N) decode(c + d); if (c - d >= 0) decode(c - d); }
+    const c = Math.round(cur); if (c === lastWin) return;
+    const v = Math.abs(c - lastWin); stride = lastWin < 0 || v < 2 ? 1 : v < 4 ? 2 : v < 8 ? 4 : 8; lastWin = c;
+    const c0 = c - c % stride;
+    for (let d = 0; d <= NEAR * stride; d += stride) { if (c0 + d < N) decode(c0 + d); if (c0 - d >= 0) decode(c0 - d); }
     const t = Math.round(target); for (let d = -3; d <= 3; d++) if (t + d >= 0 && t + d < N) decode(t + d);
-    for (let i = 0; i < N; i++) if (maps[i] && !wanted(i) && Math.abs(i - c) > KEEP) { maps[i].close(); maps[i] = undefined; }
+    for (let i = 0; i < N; i++) if (maps[i] && !wanted(i) && Math.abs(i - c) > KEEP * stride) { maps[i].close(); maps[i] = undefined; }
   };
 
   /* ---------- Dessin « cover » ---------- */
-  let dirty = true, last = -1, cur = 0, target = 0;
+  let dirty = true, last = -1, cur = 0, target = 0, pos = 0, goal = 0;     // cur, target : en images ; pos, goal : en pas de caméra, pour une vitesse régulière
   const SIZE = { hd: [1600, 900], sd: [1120, 630], portrait: [720, 1280] };
   let dx, dy, dw, dh;
   const size = () => {
@@ -160,7 +168,7 @@
     if (np === p) return;
     p = np;
     const f = span(p, START, STOP);
-    target = f * (N - 1); moved = performance.now();
+    goal = f * LAST; target = place(goal); moved = performance.now();
     const out = span(p, .01, .06);
     intro.style.opacity = 1 - out;
     intro.style.transform = `translateY(${-out * 2}rem)`;
@@ -182,9 +190,10 @@
   const loop = now => {
     const dt = Math.min(64, now - (prev || now)); prev = now;
     read();
-    if (now - moved > 120) target = Math.round(target);             // scroll arrêté : on se pose sur une vraie image, parfaitement nette
-    const gap = target - cur;
-    cur = Math.abs(gap) < .01 ? target : cur + gap * (1 - Math.pow(1 - .12, dt / 16.7));
+    if (now - moved > 120) { target = Math.round(target); goal = stepOf(target); }            // scroll arrêté : on se pose sur une vraie image, parfaitement nette
+    const gap = goal - pos;
+    pos = Math.abs(gap) < .005 ? goal : pos + gap * (1 - Math.pow(1 - .12, dt / 16.7));
+    cur = pos === goal ? target : place(pos);
     windowed(); paint();
     setLoop(cur / (N - 1), visible && cur > N - 1.02);
     if (visible && ((Math.abs(target - cur) > .01 || target % 1) || dirty && last < 0)) requestAnimationFrame(loop);
@@ -204,5 +213,5 @@
   replay.addEventListener('click', () => scrollToY(top()));
   steps.forEach((b, i) => b.addEventListener('click', () => scrollToY(at(from[i] + .012), 1.8)));
 
-  start(); size(); read(); cur = target; wake();
+  start(); size(); read(); pos = goal; cur = target; wake();
 })();

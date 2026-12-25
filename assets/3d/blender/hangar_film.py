@@ -16,7 +16,6 @@ from mathutils import Vector, Matrix, Euler
 ap = argparse.ArgumentParser()
 ap.add_argument('--glb', required=True)
 ap.add_argument('--out', default=os.path.join(tempfile.gettempdir(), 'film'))
-ap.add_argument('--n', type=int, default=364)
 ap.add_argument('--from', dest='a', type=int, default=0)
 ap.add_argument('--to', dest='b', type=int, default=-1)
 ap.add_argument('--step', type=int, default=1)
@@ -1195,9 +1194,13 @@ def bake():
 if A.blend:
     S.name = 'KT Groupe - hangar'; bake(); S.frame_set(int(A.at) + 1); bpy.ops.file.pack_all(); bpy.ops.wm.save_as_mainfile(filepath=os.path.abspath(A.blend), compress=True); print('BLEND', len(S.objects)); sys.exit()
 import time
-DOUBLE = 64                                                        # début du film (la caméra avance vite) : une image de plus entre deux ; même valeur que data-double dans index.html
-instant = lambda k: (k / 2 if k < 2 * DOUBLE else k - DOUBLE) * 239 / (A.n - 1 - DOUBLE)
-jobs = [(f't{float(t):05.1f}', float(t)) for t in A.list.split(',')] if A.list else [(f'{k + 1:03d}', instant(k)) for k in range(A.a, (A.b if A.b >= 0 else A.n - 1) + 1, A.step)]
+DENSITE = ((2, 23), (4, 29), (8, 40), (4, 54), (2, 64), (1, 299))      # images par pas de film, jusqu'à ce pas : davantage là où la caméra va vite ; même valeur que data-densite dans index.html
+def instant(k):
+    a = 0
+    for d, b in DENSITE:
+        if k <= (b - a) * d: return (a + k / d) * 239 / 299
+        k -= (b - a) * d; a = b
+jobs = [(f't{float(t):06.2f}', float(t)) for t in A.list.split(',')] if A.list else [(f'{k + 1:03d}', instant(k)) for k in range(A.a, (A.b if A.b >= 0 else 469) + 1, A.step)]
 if A.boucle: jobs = [(f'{k + 1:03d}', 239. + 1e-9 * k) for k in range(A.a, (A.b if A.b >= 0 else A.boucle - 1) + 1, A.step)]
 for name, T in jobs:
     f = os.path.join(A.out, name + '.png')
