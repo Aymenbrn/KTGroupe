@@ -16,16 +16,17 @@ from mathutils import Vector, Matrix, Euler
 ap = argparse.ArgumentParser()
 ap.add_argument('--glb', required=True)
 ap.add_argument('--out', default=os.path.join(tempfile.gettempdir(), 'film'))
-ap.add_argument('--n', type=int, default=300)
 ap.add_argument('--from', dest='a', type=int, default=0)
 ap.add_argument('--to', dest='b', type=int, default=-1)
 ap.add_argument('--step', type=int, default=1)
 ap.add_argument('--list', default='', help='instants T séparés par des virgules (essais)')
 ap.add_argument('--w', type=int, default=1600)
 ap.add_argument('--h', type=int, default=900)
-ap.add_argument('--spp', type=int, default=48)
+ap.add_argument('--spp', type=int, default=48); ap.add_argument('--flou', type=int, default=1, help='poses moyennées par image de la boucle : flou de mouvement des sportifs')
 ap.add_argument('--blend', default='')
 ap.add_argument('--at', type=float, default=239)
+ap.add_argument('--boucle', type=int, default=0, help='calcule la boucle finale : N images, caméra fixe, sportifs en mouvement')
+ap.add_argument('--bande', default='', help='haut,bas (0 à 1) : hors de cette bande, la boucle reprend sa première image')
 ap.add_argument('--gpu', action='store_true')
 A = ap.parse_args(sys.argv[sys.argv.index('--') + 1:] if '--' in sys.argv else sys.argv[1:])
 
@@ -712,7 +713,7 @@ def barbell(b, z, y, load=2):
         b.cyl((s * .655, y, z), (s * .685, y, z), .036, CHROME, 18); b.cyl((s * .685, y, z), (s * 1.10, y, z), .025, CHROME, 18)
         for k in range(load): plate(b, (s * (.715 + k * .052), y, z), .225 if k < 2 else .16, .048, RUBB)
         b.cyl((s * (.715 + load * .052), y, z), (s * (.745 + load * .052), y, z), .036, ALU, 14)
-def rack():
+def rack(bar=True):
     b = B(); T_ = .075; X = .56; Y = .62; H = 2.42
     for sx in (-1, 1):
         for y in (-Y, Y):
@@ -729,7 +730,8 @@ def rack():
     for y, z in ((Y, .12), (Y, H - .04)): b.box((0, y, z), (2 * X, T_, T_), BLACK)
     b.cyl((-X, -Y, H - .05), (X, -Y, H - .05), .017, KNURL, 14); b.cyl((-X, -Y + .3, H - .05), (X, -Y + .3, H - .05), .022, BLACK, 14)
     b.box((0, Y + .04, H - .04), (.42, .006, .11), AMBER)
-    barbell(b, 1.355, -Y - .115, 2); return b.done('rack', .004)
+    if bar: barbell(b, 1.355, -Y - .115, 2)
+    return b.done('rack', .004)
 def bench():
     b = B(); R = lambda a: Matrix.Rotation(a, 3, 'X')
     b.box((0, -.08, .10), (.07, 1.20, .06), BLACK); b.box((0, .52, .035), (.58, .07, .05), BLACK); b.box((0, -.66, .035), (.40, .07, .05), BLACK)
@@ -795,14 +797,19 @@ def treadmill():
     b.box(c + R @ Vector((0, -.028, -.02)), (.30, .008, .14), RUBB, R); b.box(c + R @ Vector((0, -.034, -.02)), (.05, .008, .05), simple('arret', (.6, .02, .02), .4), R)
     for s in (-1, 1): b.lathe([(.055, 0), (.055, .03), (.045, .03), (.045, 0)], BLACK, 'Z', (s * .30, .84, 1.33), 18)
     return b.done('tapis', .007)
-def bike():
+def crank():
+    b = B(); b.lathe([(0, -.035), (.10, -.035), (.10, -.02), (0, -.02)], BLACK2, 'X', (0, 0, 0), 28)
+    for s in (-1, 1): b.beam((s * .07, 0, 0), (s * .07, 0, s * .17), .02, .03, ALU)
+    return b.done('manivelle', .003)
+def pedal(): b = B(); b.box((0, 0, 0), (.10, .09, .025), BLACK2); b.cyl((-.06, 0, 0), (.06, 0, 0), .008, CHROME, 8); return b.done('pedale', .004)
+def bike(static=True):
     b = B(); b.box((0, -.52, .035), (.52, .07, .05), BLACK); b.box((0, .52, .035), (.52, .07, .05), BLACK); b.beam((0, -.52, .06), (0, .52, .06), .07, .06, BLACK)
     b.lathe([(.02, -.02), (.17, -.012), (.21, -.022), (.235, -.022), (.235, .022), (.21, .022), (.17, .012), (.02, .02)], CHROME, 'X', (0, .33, .33), 44)
     b.beam((0, -.30, .08), (0, .36, .72), .05, .09, BLACK); b.beam((0, -.34, .08), (0, -.22, .62), .055, .08, BLACK); b.beam((0, .33, .33), (0, .36, .72), .11, .03, BLACK)
     b.cyl((0, -.22, .60), (0, -.27, .92), .02, CHROME, 14); b.box((0, -.28, .96), (.15, .26, .06), LEATHER); b.box((0, -.13, .955), (.06, .14, .045), LEATHER)
     b.cyl((0, .36, .70), (0, .40, .98), .02, CHROME, 14); b.tube([(-.22, .55, 1.06), (-.22, .38, 1.02), (0, .36, 1.0), (.22, .38, 1.02), (.22, .55, 1.06)], .017, RUBB, 12); b.box((0, .44, 1.12), (.17, .025, .11), BLACK2)
-    b.lathe([(0, -.035), (.10, -.035), (.10, -.02), (0, -.02)], BLACK2, 'X', (0, .0, .30), 28)
-    for s in (-1, 1): b.beam((s * .07, 0, .30), (s * .07, s * .12, .30 - s * .12), .02, .03, ALU); b.box((s * .13, s * .12, .30 - s * .12), (.10, .09, .025), BLACK2)
+    if static: b.lathe([(0, -.035), (.10, -.035), (.10, -.02), (0, -.02)], BLACK2, 'X', (0, .0, .30), 28)
+    for s in (-1, 1) if static else (): b.beam((s * .07, 0, .30), (s * .07, s * .12, .30 - s * .12), .02, .03, ALU); b.box((s * .13, s * .12, .30 - s * .12), (.10, .09, .025), BLACK2)
     return b.done('velo', .005)
 def bag():
     b = B(); r = .18; b.lathe([(0, .55), (r * .8, .55), (r, .60), (r, 1.86), (r * .85, 1.92), (0, 1.92)], LEATHER, 'Z', (0, 0, 0), 36)
@@ -813,12 +820,17 @@ def kettle(r):
     b = B(); b.lathe([(0, 0), (r * .62, 0), (r * .75, .01)] + [(r * math.sin(a), r * .95 - r * math.cos(a)) for a in np.linspace(.85, 2.7, 12)] + [(0, r * 1.93)], IRON, 'Z', (0, 0, 0), 26)
     b.tube([(r * .62 * math.cos(a), 0, r * 1.62 + r * .95 * math.sin(a)) for a in np.linspace(-.1, math.pi + .1, 14)], .017, IRON, 12); return b.done('kettlebell')
 
+_b = B(); barbell(_b, 0, 0, 2); BAR = _b.done('barre')
+
 def equip():
     R, BN, DB, TM, BK, BG = rack(), bench(), dbrack(), treadmill(), bike(), bag()
-    drop = lambda me, loc, rz, t: arrive(obj(me, loc, (0, 0, rz)), t, 6.5, (0, 0, 1.3), (0, 0, .35), True)
+    def drop(me, loc, rz, t): o = obj(me, loc, (0, 0, rz)); arrive(o, t, 6.5, (0, 0, 1.3), (0, 0, .35), True); return o
+    R0 = rack(False); BK0 = bike(False)
     z = .022
     for k in range(4):                                             # cages et bancs, le long des miroirs
-        y = 15.6 + k * 3.7; drop(R, (6.5, y, z), math.pi / 2, 186 + k * 1.5); drop(BN, (4.0, y, z), math.pi / 2, 190 + k * 1.5)
+        y = 15.6 + k * 3.7; o = drop(R if k else R0, (6.5, y, z), math.pi / 2, 186 + k * 1.5)
+        if not k: q = obj(BAR, (0, -.735, 1.355), parent=o); q.name = 'barre_rangee'
+        drop(BN, (4.0, y, z), math.pi / 2, 190 + k * 1.5)
     for k in range(2): drop(DB, (5.7 + 1.0 * k, 8.9 + k * 2.75, z), -math.pi / 2 + .36, 193 + k * 2.2)
     b = B()                                                        # rack kettlebells + ballons, plus loin
     for sx in (-.9, .9): b.box((sx, 0, .5), (.06, .4, 1.), BLACK)
@@ -835,13 +847,57 @@ def equip():
     for k in range(5): drop(BG, (7.0, yb - 2.5 + k * 1.25, z), 0, 201 + k * .8)
     b = B(); b.box((4.2, yb, .02), (3.6, 6, .04), MAT_R); b.box((4.2, yb, .024), (2.5, 4.9, .042), simple('tatami_n', (.03, .03, .032), .6, 0., .2)); arrive(obj(b.done('tatami', .004)), 200, 6, (0, 0, .6))
     for k in range(9): drop(TM, (-6.2 , 7.6 + k * 1.30, z), math.pi / 2, 206 + k * 1.15)          # tapis de course face aux écrans
-    for k in range(6): drop(BK, (-7.6, 24.6 + k * 1.15, z), math.pi / 2, 214 + k * .8); drop(BK, (-5.9, 24.6 + k * 1.15, z), math.pi / 2, 215 + k * .8)
+    for k in range(6): drop(BK, (-7.6, 24.6 + k * 1.15, z), math.pi / 2, 214 + k * .8); drop(BK0 if k in (0, 2) else BK, (-5.9, 24.6 + k * 1.15, z), math.pi / 2, 215 + k * .8)
     b = B(); b.box((0, 0, 0), (.05, 1.62, .94), BLACK2); b.box((-.06, 0, 0), (.08, .5, .3), BLACK); quad(b, (.0265, 0, 0), 1.56, .88, SC_TV, Matrix.Rotation(math.pi / 2, 3, 'Z')); TV = b.done('tele', .004)
     for k in range(4): arrive(obj(TV, (-W + .22, (13.9, 16.1, 19.9, 22.1)[k], 2.95), (0, .06, 0)), 209 + k * 1.2, 5, (0, 0, .7), (0, 0, 0), True)
     def scr(T):
         for k, e in enumerate(SCR): e.inputs[1].default_value = (1.7 if k == 0 else 1.5) * ramp(T, 219, 224)
     anims.append(scr)
 equip()
+
+# ---------------------------------------------------------------- sportifs : ils apparaissent en fondu quand la salle est prête
+sys.path.insert(0, HERE); import sportifs as sp
+BOUCLE = round(sp.PERIODE * sp.IPS)                                # images d'une boucle
+PHASE = [0.]                                                       # avance propre à la boucle finale (caméra arrêtée)
+PEOPLE = []
+def people():
+    v = sp.v3; q90 = math.pi / 2; z = .022
+    def fcopy(me):                                                 # copie dont l'opacité suit celle de la personne
+        me = me.copy()
+        for i, m in enumerate(me.materials): me.materials[i] = sp.fadeable(m.copy())
+        return me
+    def prop(me, p): o = obj(fcopy(me), parent=p.root); o.rotation_mode = 'XYZ'; p.objs.append(o); return o
+    def put(o, loc, R): o.location = [float(x) for x in loc]; o.rotation_euler = Matrix(np.asarray(R).tolist()).to_euler()
+    b = B(); dumbbell(b, (0, 0, 0), .064); DBL = b.done('haltere_main'); b = B(); dumbbell(b, (0, 0, 0), .072); DBH = b.done('haltere_couche')
+    crk, ped = sp.CRANK, pedal(); CR = crank()
+    who = {  # position, orientation, apparition (les mouvements sont dans sportifs.MOVES)
+        'halteres': ((3.95, 10.4, z), math.radians(58), 221), 'kettlebell': ((2.45, 12.6, z), math.radians(-24), 223), 'squat': ((7.80, 15.6, z), -q90, 218), 'couche': ((4.0, 15.6, z), q90, 219), 'traction': ((7.12, 23.0, z), -q90, 224),
+        'course2': ((-6.02, 10.2, z + .175), -q90, 225), 'course1': ((-6.02, 14.1, z + .175), -q90, 227), 'course3': ((-6.02, 16.7, z + .175), -q90, 228), 'velo1': ((-5.9, 24.6, z), -q90, 230), 'velo2': ((-5.9, 26.9, z), -q90, 231)}
+    rest = next((o for o in S.objects if o.name.startswith('barre_rangee')), None); rest.data = fcopy(rest.data)
+    for name, (loc, rz, t0) in who.items():
+        move = sp.MOVES[name]
+        p = sp.Person(name, sp.LOOKS[name], S); p.place(loc, rz); PEOPLE.append(p); H = {}
+        if name == 'squat': H['b'] = prop(BAR, p)
+        if name == 'kettlebell': H['k'] = prop(kettle(.115), p)
+        if name in ('halteres', 'couche'): H['l'], H['r'] = (prop(DBL if name == 'halteres' else DBH, p) for _ in 'lr')
+        if name[:4] == 'velo': H['c'] = obj(CR, parent=p.root); H['pl'], H['pr'] = obj(ped, parent=p.root), obj(ped, parent=p.root); 
+        n, o0, ta = (6, 0., 221.5) if name == 'velo1' else (7, .03, 223.1)
+        def f(T, p=p, name=name, t0=t0, move=move, H=H, n=n, o0=o0, ta=ta):
+            a = sm(ramp(T, t0, t0 + 7)); p.alpha(a); t = (T - 239) * 299 / 239 / BOUCLE + PHASE[0]
+            if name == 'squat': rest.color = (1, 1, 1, 1 - a); rest.hide_render = T <= 186 or a >= .997
+            if name[:4] == 'velo':
+                an = 2 * math.pi * (t + o0) * n
+                put(H['c'], crk, sp.rot((1, 0, 0), an))
+                for q, sg in (('pl', 1), ('pr', -1)): put(H[q], crk + v(sg * .13, -.17 * math.sin(an) * sg, .17 * math.cos(an) * sg), np.eye(3))
+                for o in H.values(): o.hide_render = T < ta
+            if a <= .003: return
+            P = move(p, t); p.pose(P); p.drape(t)
+            if 'b' in H: put(H['b'], p.bar, np.eye(3))
+            if 'k' in H: R_ = sp.rot((1, 0, 0), -p.dir); put(H['k'], p.bar - R_ @ v(0, 0, .295), R_)
+            if 'l' in H:
+                for q in 'lr': g, d, m = P['prise_' + q]; d = sp.nz(d); ax = sp.nz(np.cross(m, d)); put(H[q], g, np.stack([d, ax, np.cross(d, ax)], 1))
+        anims.append(f)
+people()
 
 # ---------------------------------------------------------------- au fond : espace bien-être en noyer, mezzanine
 def lounge():
@@ -1101,6 +1157,11 @@ def bake():
         for pr, n in (('location', 3), ('rotation_euler', 3), ('scale', 3)):
             for i in range(n): tg.append((o, pr, i, lambda o=o, pr=pr, i=i: getattr(o, pr)[i]))
         tg.append((o, 'hide_render', -1, lambda o=o: float(o.hide_render)))
+        if o.color[3] != 1 or o.name.startswith('barre'): tg.append((o, 'color', 3, lambda o=o: o.color[3]))
+        if o.type == 'ARMATURE':
+            for b in o.pose.bones:
+                for pr, n in (('rotation_quaternion', 4), ('location', 3)):
+                    for i in range(n): tg.append((o, f'pose.bones["{b.name}"].{pr}', i, lambda b=b, pr=pr, i=i: getattr(b, pr)[i]))
     for l in bpy.data.lights:
         tg.append((l, 'energy', -1, lambda l=l: l.energy))
         for i in range(3): tg.append((l, 'color', i, lambda l=l, i=i: l.color[i]))
@@ -1111,6 +1172,16 @@ def bake():
     tg += [(cam.data, 'lens', -1, lambda: cam.data.lens), (S, 'view_settings.exposure', -1, lambda: S.view_settings.exposure)]
     data = np.empty((240, len(tg)))
     for T in range(240): apply(T); data[T] = [g() for *_, g in tg]
+    for p in PEOPLE:                                               # plis des vêtements : une forme par image
+        for o, _ in getattr(p, 'cloths', []): o.shape_key_add(name='Base')
+        for T in range(217, 240):
+            for o, V in p.folds((T - 239) * 299 / 239 / BOUCLE):
+                k = o.shape_key_add(name=f'T{T}', from_mix=False); k.data.foreach_set('co', V.ravel())
+                for f, x in ((T, 0. if T > 217 else 1.), (T + 1, 1.), (T + 2, 0.)):
+                    if T < 239 or f <= 240: k.value = x; k.keyframe_insert('value', frame=f)
+        for o, _ in getattr(p, 'cloths', []):
+            ac = o.data.shape_keys.animation_data
+            for fc in ac.action.layers[0].strips[0].channelbag(ac.action_slot).fcurves: fc.keyframe_points.foreach_set('interpolation', [1] * len(fc.keyframe_points))
     for (id_, pr, i, _), v in zip(tg, data.T):
         if np.ptp(v) < 1e-6: continue
         d = np.abs(np.diff(v)) > 1e-6; keep = np.zeros(240, bool); keep[[0, 239]] = True; keep[:-1] |= d; keep[1:] |= d
@@ -1123,8 +1194,28 @@ def bake():
 if A.blend:
     S.name = 'KT Groupe - hangar'; bake(); S.frame_set(int(A.at) + 1); bpy.ops.file.pack_all(); bpy.ops.wm.save_as_mainfile(filepath=os.path.abspath(A.blend), compress=True); print('BLEND', len(S.objects)); sys.exit()
 import time
-jobs = [(f't{float(t):05.1f}', float(t)) for t in A.list.split(',')] if A.list else [(f'{k + 1:03d}', k * 239 / (A.n - 1)) for k in range(A.a, (A.b if A.b >= 0 else A.n - 1) + 1, A.step)]
+DENSITE = ((2, 23), (4, 29), (8, 40), (4, 54), (2, 64), (1, 299))      # images par pas de film, jusqu'à ce pas : davantage là où la caméra va vite ; même valeur que data-densite dans index.html
+def instant(k):
+    a = 0
+    for d, b in DENSITE:
+        if k <= (b - a) * d: return (a + k / d) * 239 / 299
+        k -= (b - a) * d; a = b
+jobs = [(f't{float(t):06.2f}', float(t)) for t in A.list.split(',')] if A.list else [(f'{k + 1:03d}', instant(k)) for k in range(A.a, (A.b if A.b >= 0 else 469) + 1, A.step)]
+if A.boucle: jobs = [(f'{k + 1:03d}', 239. + 1e-9 * k) for k in range(A.a, (A.b if A.b >= 0 else A.boucle - 1) + 1, A.step)]
 for name, T in jobs:
     f = os.path.join(A.out, name + '.png')
     if os.path.exists(f): continue
-    t = time.time(); apply(T); C.seed = int(T * 100); S.render.filepath = f; bpy.ops.render.render(write_still=True); print('OK', name, round(time.time() - t, 1), flush=True)
+    t = time.time(); n = A.flou if A.boucle else 1; parts = []; first = os.path.join(A.out, '001.png')
+    band = [float(x) for x in A.bande.split(',')] if A.boucle and A.bande and name != '001' else None
+    S.render.use_border = bool(band); S.render.use_crop_to_border = False
+    if band: S.render.border_min_x, S.render.border_max_x, S.render.border_min_y, S.render.border_max_y = 0, 1, 1 - band[1], 1 - band[0]
+    for j in range(n):                                             # obturateur ouvert la moitié du temps d'une image
+        PHASE[0] = (int(name) - 1 + (j / n - .5 + .5 / n) * .5) / A.boucle if A.boucle else 0.; apply(min(T, 239)); C.seed = j + 1 if A.boucle else int(T * 100)      # boucle : même tirage à chaque image, les ombres ne fourmillent pas
+        S.render.filepath = f if n == 1 else f[:-4] + f'.{j}.png'; bpy.ops.render.render(write_still=True); parts.append(S.render.filepath)
+    if n > 1 or band:
+        def pixels(q): im = bpy.data.images.load(q); im.colorspace_settings.name = 'Non-Color'; a = np.empty(len(im.pixels), np.float32); im.pixels.foreach_get(a); bpy.data.images.remove(im); return a.reshape(A.h, A.w, 4)
+        px = sum(pixels(q) for q in parts) / n
+        for q in parts: os.remove(q)
+        if band: y = 1 - (np.arange(A.h) + .5) / A.h; m = np.clip(np.minimum(y - band[0], band[1] - y) * A.h / 24 - .1, 0, 1)[:, None, None]; px = px * m + pixels(first) * (1 - m)      # raccord fondu sur 24 lignes
+        im = bpy.data.images.new('moyenne', A.w, A.h, alpha=False); im.colorspace_settings.name = 'Non-Color'; im.pixels.foreach_set(px.astype(np.float32).ravel()); im.filepath_raw = f; im.file_format = 'PNG'; im.save(); bpy.data.images.remove(im)
+    print('OK', name, round(time.time() - t, 1), flush=True)

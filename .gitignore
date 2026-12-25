@@ -3,3 +3,7 @@ assets/3d/mixamo/
 
 # dossier de travail du film (images de référence, brouillons, identifiants de rendu)
 assets/hero-film/
+
+# plis des vêtements : recalculés par assets/3d/blender/tissus.py
+assets/3d/sportifs/tissu_*.npz
+__pycache__/
