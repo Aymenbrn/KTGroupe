@@ -8,7 +8,7 @@
   <meta property="og:title" content="KT Groupe Agencement · Votre salle de sport, c'est aussi la nôtre">
   <meta property="og:description" content="Plus de 10 ans d'expertise exclusive dans les travaux de salles de sport. Plus de 50 projets livrés.">
   <meta property="og:type" content="website">
-  <meta property="og:image" content="https://ktgroupefr.com/lovable-uploads/realisations/gym-after-1.jpg">
+  <meta property="og:image" content="https://ktgroupe.vercel.app/assets/img/film/partage.jpg">
   <link rel="icon" href="https://ktgroupefr.com/lovable-uploads/logo-kt-icon.png">
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
@@ -58,14 +58,13 @@
 
   <main id="top">
 
-    <!-- HERO FILM : le hangar se transforme en salle, image par image, au fil du scroll (assets/js/film.js) -->
-    <section class="film" data-film data-frames="240" data-path-hd="assets/img/film/hd/" data-path-sd="assets/img/film/sd/" data-last="assets/video/salle-last.webp" aria-labelledby="film-title">
+    <!-- HERO FILM : le hangar devient une salle, au fil du scroll. Images calculées dans Blender (assets/3d/blender/hangar_film.py), lues par assets/js/film.js -->
+    <section class="film" data-film data-frames="300" data-path="assets/img/film/" data-last="assets/img/film/hd/300.webp" data-last-portrait="assets/img/film/portrait/300.webp" aria-labelledby="film-title">
       <div class="film__stage">
-        <canvas class="film__canvas" role="img" aria-label="Un hangar abandonné devient une salle de sport au fil du défilement : curage, structure, sols, équipement" style="background-image:url(assets/video/salle-first.webp)"></canvas>
+        <canvas class="film__canvas" role="img" aria-label="Un hangar abandonné devient une salle de sport au fil du défilement : curage, structure, sols, équipement"></canvas>
         <div class="film__shade" aria-hidden="true"></div>
 
         <div class="film__intro" data-film-intro>
-          <p class="eyebrow" data-reveal>KT Groupe Agencement · Hangar, zone d'activités · Semaine 0</p>
           <h1 class="hero__title" id="film-title">
             <span class="line"><span>Votre salle de sport,</span></span>
             <span class="line"><span class="accent">c'est aussi la nôtre.</span></span>
@@ -81,11 +80,21 @@
               <a href="#realisations" class="btn btn--ghost">Voir nos réalisations</a>
             </div>
           </div>
-          <p class="film__hint" aria-hidden="true">Faites défiler pour suivre le chantier</p>
         </div>
 
-        <p class="film__caption" data-film-caption aria-live="polite"></p>
-        <i class="film__progress" aria-hidden="true"><b data-film-progress></b></i>
+        <div class="film__stages" aria-live="polite">
+          <div class="film__chapter" data-stage><h2>Le curage</h2><p>On part du bâtiment tel qu'il est : relevé, dépose, évacuation.</p></div>
+          <div class="film__chapter" data-stage><h2>La structure</h2><p>Charpente reprise, façades et toiture neuves, réseaux et lumière.</p></div>
+          <div class="film__chapter" data-stage><h2>Les sols</h2><p>Chape lissée, dalles amortissantes, piste de gazon.</p></div>
+          <div class="film__chapter" data-stage><h2>L'équipement</h2><p>Miroirs, machines, ambiance : la salle est prête à ouvrir.</p></div>
+        </div>
+
+        <nav class="film__rail" aria-label="Étapes du chantier">
+          <button type="button" data-step="0">Curage</button>
+          <button type="button" data-step=".235">Structure</button>
+          <button type="button" data-step=".57">Sols</button>
+          <button type="button" data-step=".755">Équipement</button>
+        </nav>
 
         <div class="film__end" data-film-end>
           <h2 class="hero__title">Même hangar.<br><span class="accent">Votre salle.</span></h2>

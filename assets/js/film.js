@@ -1,137 +1,167 @@
-/* KT Groupe — Hero film : le hangar devient une salle de sport, image par image, au fil du scroll.
-   La scène reste fixe pendant que la section défile : le chantier avance quand on descend
-   et recule quand on remonte. Étape en cours en bas à gauche, ligne de progression ambre,
-   et à la fin la salle finie avec « Demander un devis ».
+/* KT Groupe — Hero film : le hangar devient une salle de sport, au fil du scroll.
+   Images calculées dans Blender (assets/3d/blender/hangar_film.py), dessinées sur un canvas fixe :
+   le chantier avance quand on descend et recule quand on remonte.
+   Trois jeux d'images : `hd` (grand écran), `sd` (petit écran ou économie de données), `portrait` (téléphone tenu droit).
    Mouvement réduit : la page s'ouvre sur la salle finie, sans défilement d'images. */
 (() => {
   const section = document.querySelector('[data-film]');
   if (!section) return;
-  const canvas = section.querySelector('canvas');
-  const ctx = canvas.getContext('2d');
-  const intro = section.querySelector('[data-film-intro]');
-  const play = section.querySelector('[data-film-play]');
-  const load = section.querySelector('[data-film-load]');
-  const caption = section.querySelector('[data-film-caption]');
-  const progress = section.querySelector('[data-film-progress]');
-  const replay = section.querySelector('[data-film-replay]');
-  const stages = ['Le curage', 'La structure', 'Les sols', "L'équipement"];
+  const $ = s => section.querySelector(s);
+  const canvas = $('canvas');
+  const intro = $('[data-film-intro]'), play = $('[data-film-play]'), load = $('[data-film-load]'), replay = $('[data-film-replay]');
+  const stages = [...section.querySelectorAll('[data-stage]')];
+  const steps = [...section.querySelectorAll('[data-step]')];
+  const from = steps.map(b => +b.dataset.step).concat(1);        // début de chaque étape, en part du film
   const N = +section.dataset.frames;
   const clamp = (v, a = 0, b = 1) => Math.min(b, Math.max(a, v));
   const span = (p, a, b) => clamp((p - a) / (b - a));
-
-  const scrollToY = (y, d = 1.4) => (window.KTLenis ? window.KTLenis.scrollTo(y, { duration: d, easing: t => (d > 3 ? t : 1 - Math.pow(1 - t, 3)) }) : scrollTo({ top: y, behavior: 'smooth' }));
-  const top = () => section.getBoundingClientRect().top + scrollY;
+  const portrait = matchMedia('(max-aspect-ratio: 4/5)');
 
   if (matchMedia('(prefers-reduced-motion: reduce)').matches) {
     section.classList.add('is-still', 'is-ended');
-    canvas.style.backgroundImage = `url(${section.dataset.last})`;
+    canvas.style.backgroundImage = `url(${portrait.matches ? section.dataset.lastPortrait : section.dataset.last})`;
     intro.hidden = true;
     replay.hidden = true;
     return;
   }
+  const ctx = canvas.getContext('2d', { alpha: false });           // après la sortie ci-dessus : opaque, il masquerait l'image de fond
 
-  /* ---------- Images : chargées par passes (1 sur 16, puis 1 sur 8…) pour un défilement tout de suite utilisable ---------- */
-  const conn = navigator.connection || {};
-  const hd = innerWidth * Math.min(devicePixelRatio || 1, 2) > 1100 && !conn.saveData;
-  const path = hd ? section.dataset.pathHd : section.dataset.pathSd;
-  const imgs = new Array(N);
-  const ready = new Uint8Array(N);
-  const order = [];
-  const seen = new Uint8Array(N);
-  const add = i => { if (!seen[i]) { seen[i] = 1; order.push(i); } };
-  add(0); add(N - 1);
-  for (let step = 16; step >= 1; step /= 2) for (let i = 0; i < N; i += step) add(i);
+  const START = .06, STOP = .9;                                    // intro, chantier, salle finie
+  const run = () => section.offsetHeight - innerHeight;
+  const top = () => section.getBoundingClientRect().top + scrollY;
+  const scrollToY = (y, d = 1.4) => (window.KTLenis ? window.KTLenis.scrollTo(y, { duration: d, easing: t => (d > 3 ? t : 1 - Math.pow(1 - t, 3)) }) : scrollTo({ top: y, behavior: 'smooth' }));
 
-  // Chaque image est décodée avant d'être utilisée : aucun décodage pendant le scroll
-  let loaded = 0, next = 0;
-  const pump = () => {
-    if (next >= order.length) return;
+  /* ---------- Images ----------
+     Tous les fichiers sont téléchargés par passes (1 sur 16, puis 1 sur 8…), mais seules les images proches
+     de la position de lecture restent décodées : la mémoire reste stable et rien ne se décode pendant le dessin. */
+  const NEAR = 20, KEEP = 34, COARSE = 16;
+  let set = '', gen = 0, blobs, maps, busy, order, next, loaded;
+  const pickSet = () => {
+    const c = navigator.connection || {}, small = innerWidth * Math.min(devicePixelRatio || 1, 2) <= 1100 || c.saveData;
+    return portrait.matches ? 'portrait' : small ? 'sd' : 'hd';
+  };
+  const start = () => {
+    const s = pickSet(); if (s === set) return;
+    set = s; gen++;
+    if (maps) maps.forEach(m => m && m.close());
+    blobs = new Array(N); maps = new Array(N); busy = new Uint8Array(N); order = []; next = 0; loaded = 0;
+    const seen = new Uint8Array(N), add = i => { if (!seen[i]) { seen[i] = 1; order.push(i); } };
+    for (let i = 0; i < 6; i++) add(i);
+    add(N - 1);
+    for (let step = COARSE; step >= 1; step /= 2) for (let i = 0; i < N; i += step) add(i);
+    play.classList.remove('is-loaded');
+    for (let k = 0; k < 6; k++) pump(gen);
+  };
+  const pump = g => {
+    if (g !== gen || next >= order.length) return;
     const i = order[next++];
-    const img = new Image();
-    img.src = `${path}${String(i + 1).padStart(3, '0')}.webp`;
-    img.decode().then(() => {
-      imgs[i] = img; ready[i] = 1; loaded++;
-      load.style.transform = `scaleX(${loaded / N})`;
-      if (loaded === N) play.classList.add('is-loaded');
-      dirty = true; wake();
-    }, () => {}).finally(pump);
+    fetch(`${section.dataset.path}${set}/${String(i + 1).padStart(3, '0')}.webp`)
+      .then(r => (r.ok ? r.blob() : Promise.reject()))
+      .then(b => {
+        if (g !== gen) return;
+        blobs[i] = b; loaded++;
+        load.style.transform = `scaleX(${loaded / N})`;
+        if (loaded === N) play.classList.add('is-loaded');
+        if (wanted(i)) decode(i);
+      })
+      .catch(() => {})
+      .finally(() => pump(g));
+  };
+  const wanted = i => i % COARSE === 0 || i === N - 1 || Math.abs(i - cur) <= NEAR || Math.abs(i - target) <= NEAR;
+  const decode = i => {
+    if (!blobs[i] || maps[i] || busy[i]) return;
+    busy[i] = 1; const g = gen;
+    createImageBitmap(blobs[i]).then(m => {
+      if (g !== gen) return m.close();
+      maps[i] = m; busy[i] = 0; dirty = true; wake();
+    }, () => { busy[i] = 0; });
+  };
+  let lastWin = -1;
+  const windowed = () => {                                         // décode autour de la lecture, libère le reste
+    const c = Math.round(cur); if (c === lastWin) return; lastWin = c;
+    for (let d = 0; d <= NEAR; d++) { if (c + d < N) decode(c + d); if (c - d >= 0) decode(c - d); }
+    const t = Math.round(target); for (let d = -3; d <= 3; d++) if (t + d >= 0 && t + d < N) decode(t + d);
+    for (let i = 0; i < N; i++) if (maps[i] && !wanted(i) && Math.abs(i - c) > KEEP) { maps[i].close(); maps[i] = undefined; }
   };
 
-  /* ---------- Dessin « cover » sur le canvas ----------
-     Résolution plafonnée à celle des images : rien ne sert de peindre plus de pixels qu'elles n'en ont. */
-  let cw = 0, ch = 0, dx = 0, dy = 0, dw = 0, dh = 0, dirty = true;
+  /* ---------- Dessin « cover » ---------- */
+  let dirty = true, last = -1, cur = 0, target = 0;
+  const SIZE = { hd: [1600, 900], sd: [1120, 630], portrait: [720, 1280] };
+  let dx, dy, dw, dh;
   const size = () => {
-    const w = canvas.clientWidth, h = canvas.clientHeight;
-    const src = imgs[0] || { width: hd ? 1280 : 640, height: hd ? 720 : 360 };
-    const k = Math.min(devicePixelRatio || 1, 2, Math.max(1, (src.width * 1.15) / w));
-    cw = canvas.width = Math.round(w * k);
-    ch = canvas.height = Math.round(h * k);
-    const s = Math.max(cw / src.width, ch / src.height);
-    dw = src.width * s; dh = src.height * s; dx = (cw - dw) / 2; dy = (ch - dh) / 2;
+    const w = canvas.clientWidth, h = canvas.clientHeight, [sw, sh] = SIZE[set];
+    const k = Math.min(devicePixelRatio || 1, 2, Math.max(1, (Math.max(sw / w, sh / h)) * 1.1));
+    canvas.width = Math.round(w * k); canvas.height = Math.round(h * k);
+    const s = Math.max(canvas.width / sw, canvas.height / sh);
+    dw = sw * s; dh = sh * s; dx = (canvas.width - dw) / 2; dy = (canvas.height - dh) / 2;
     ctx.imageSmoothingQuality = 'high';
-    dirty = true; wake();
+    dirty = true;
   };
-  const below = i => { for (let j = i; j >= 0; j--) if (ready[j]) return j; return -1; };
-  const above = i => { for (let j = i; j < N; j++) if (ready[j]) return j; return -1; };
-
-  // Position de lecture en images décimales : on peint l'image du dessous puis on fond la suivante par-dessus
-  let cur = 0, target = 0, last = -1;
+  const below = i => { for (let j = i; j >= 0; j--) if (maps[j]) return j; return -1; };
+  const above = i => { for (let j = i; j < N; j++) if (maps[j]) return j; return -1; };
   function paint() {
     let a = below(Math.floor(cur)), b = above(Math.ceil(cur));
     if (a < 0) a = b; if (b < 0) b = a;
     if (a < 0) return;
-    const t = b > a ? (cur - a) / (b - a) : 0;
-    const key = a * 1e4 + Math.round(t * 32) * 100 + b;
+    let t = b > a ? (cur - a) / (b - a) : 0;
+    if (b - a > 2) { if (t > .5) a = b; t = 0; }                   // images éloignées : la plus proche, sans surimpression
+    const key = a * 1e4 + Math.round(t * 32) * 100 + (b - a);
     if (key === last && !dirty) return;
     ctx.globalAlpha = 1;
-    ctx.drawImage(imgs[a], dx, dy, dw, dh);
-    if (t > .02 && b !== a) { ctx.globalAlpha = t; ctx.drawImage(imgs[b], dx, dy, dw, dh); ctx.globalAlpha = 1; }
+    ctx.drawImage(maps[a], dx, dy, dw, dh);
+    if (t > .02 && b !== a) { ctx.globalAlpha = t; ctx.drawImage(maps[b], dx, dy, dw, dh); ctx.globalAlpha = 1; }
     if (last < 0) canvas.style.backgroundImage = 'none';
     last = key; dirty = false;
   }
 
-  /* ---------- Scroll : intro 0 → 6 %, chantier 6 → 90 %, salle finie 90 → 100 % ---------- */
-  let p = -1;
+  /* ---------- Scroll ---------- */
+  let p = -1, stage = -2;
   const read = () => {
-    const run = section.offsetHeight - innerHeight;
-    const np = clamp(-section.getBoundingClientRect().top / (run || 1));
+    const np = clamp(-section.getBoundingClientRect().top / (run() || 1));
     if (np === p) return;
     p = np;
-    const f = span(p, .06, .9);
-    target = f * (N - 1);
-    progress.style.transform = `scaleX(${f})`;
-    const out = span(p, .01, .07);
+    const f = span(p, START, STOP);
+    target = Math.round(f * (N - 1));                              // à l'arrêt, toujours une image nette, jamais deux superposées
+    const out = span(p, .01, .06);
     intro.style.opacity = 1 - out;
     intro.style.transform = `translateY(${-out * 2}rem)`;
     intro.style.visibility = out >= 1 ? 'hidden' : '';
-    section.classList.toggle('is-playing', p > .05 && p < .92);
-    section.classList.toggle('is-ended', p >= .92);
-    const label = p > .05 && p < .92 ? stages[Math.min(stages.length - 1, Math.floor(f * stages.length))] : '';
-    if (caption.textContent !== label) caption.textContent = label;
+    const playing = p > .055 && p < .925;
+    section.classList.toggle('is-playing', playing);
+    section.classList.toggle('is-ended', p >= .925);
+    steps.forEach((b, i) => b.style.setProperty('--p', span(f, from[i], from[i + 1])));
+    let s = -1; if (playing) while (s < stages.length - 1 && f >= from[s + 1]) s++;
+    if (s !== stage) {
+      stage = s;
+      stages.forEach((el, i) => { el.classList.toggle('is-on', i === s); el.classList.toggle('is-past', i < s); el.setAttribute('aria-hidden', i !== s); });
+      steps.forEach((el, i) => (i === s ? el.setAttribute('aria-current', 'step') : el.removeAttribute('aria-current')));
+    }
   };
 
-  // Une seule boucle d'animation, active seulement quand la scène est à l'écran et que l'image doit bouger.
-  // La lecture rattrape le scroll avec un léger amorti : pas de saut d'image, même sur un trackpad ou au doigt.
+  // Une seule boucle, active seulement quand la scène est à l'écran et que l'image doit bouger ; léger amorti sur le scroll
   let running = false, visible = true, prev = 0;
   const loop = now => {
     const dt = Math.min(64, now - (prev || now)); prev = now;
     read();
     const gap = target - cur;
-    cur = Math.abs(gap) < .01 ? target : cur + gap * (1 - Math.pow(1 - .2, dt / 16.7));
-    paint();
-    if (visible && (Math.abs(target - cur) > .01 || dirty)) requestAnimationFrame(loop);
+    cur = Math.abs(gap) < .01 ? target : cur + gap * (1 - Math.pow(1 - .16, dt / 16.7));
+    windowed(); paint();
+    if (visible && (Math.abs(target - cur) > .01 || dirty && last < 0)) requestAnimationFrame(loop);
     else { running = false; prev = 0; }
   };
   function wake() { if (!running && visible) { running = true; requestAnimationFrame(loop); } }
   addEventListener('scroll', wake, { passive: true });
-  addEventListener('resize', () => { size(); p = -1; });
-  new IntersectionObserver(([e]) => { visible = e.isIntersecting; if (visible) wake(); }).observe(section);
+  addEventListener('resize', () => { start(); size(); p = -1; lastWin = -1; wake(); });
+  new IntersectionObserver(([e]) => {
+    visible = e.isIntersecting; document.body.classList.toggle('in-film', visible);
+    if (visible) wake();
+  }, { rootMargin: '-72px 0px 0px 0px' }).observe(section);
 
-  // Le bouton déroule le chantier jusqu'au bout ; « Revoir » remonte au début
-  play.addEventListener('click', () => scrollToY(top() + (section.offsetHeight - innerHeight) * .95, 14));
+  // Le bouton déroule le chantier jusqu'au bout ; chaque étape de la frise y mène directement
+  const at = f => top() + run() * (START + f * (STOP - START));
+  play.addEventListener('click', () => scrollToY(top() + run() * .96, 22));
   replay.addEventListener('click', () => scrollToY(top()));
+  steps.forEach((b, i) => b.addEventListener('click', () => scrollToY(at(from[i] + .012), 1.8)));
 
-  size();
-  read(); cur = target;
-  for (let k = 0; k < 6; k++) pump(); // six téléchargements en parallèle
+  start(); size(); read(); cur = target; wake();
 })();

@@ -742,53 +742,86 @@ body.is-loading .nav { opacity: 0; }
 /* =========================================================
    Hero film : le hangar devient une salle, au fil du scroll
    ========================================================= */
-.film { position: relative; height: 800vh; background: var(--bg); }
+.film { position: relative; height: 900vh; background: var(--bg); }
 .film__stage { position: sticky; top: 0; height: 100vh; height: 100svh; min-height: 34rem; overflow: hidden; display: flex; align-items: flex-end; }
-.film__canvas { position: absolute; inset: 0; width: 100%; height: 100%; display: block; background: var(--bg) center / cover no-repeat; }
-.film__shade { position: absolute; inset: 0; pointer-events: none; background: linear-gradient(180deg, rgba(7,9,14,.55) 0%, rgba(7,9,14,0) 22%, rgba(7,9,14,0) 45%, rgba(7,9,14,.85) 100%); transition: opacity .8s var(--ease); }
-.film.is-playing .film__shade { opacity: .35; }
-.film__intro, .film__end { position: relative; z-index: 2; width: 100%; padding: 6rem var(--pad) clamp(1.75rem, 5vh, 4rem); }
+.film__canvas { position: absolute; inset: 0; width: 100%; height: 100%; display: block; background: var(--bg) url(../img/film/hd/001.webp) center / cover no-repeat; }
+.film__shade { position: absolute; inset: 0; pointer-events: none; }
+.film__shade::before, .film__shade::after { content: ""; position: absolute; inset: 0; transition: opacity .8s var(--ease); }
+.film__shade::before { background: linear-gradient(180deg, rgba(7,9,14,.62) 0%, rgba(7,9,14,0) 20%, rgba(7,9,14,0) 38%, rgba(7,9,14,.9) 100%); }
+.film__shade::after { opacity: 0; background: linear-gradient(180deg, rgba(7,9,14,.5) 0%, rgba(7,9,14,0) 16%, rgba(7,9,14,0) 62%, rgba(7,9,14,.82) 100%); }
+.film.is-playing .film__shade::before { opacity: 0; }
+.film.is-playing .film__shade::after { opacity: 1; }
+
+/* Pendant le film, l'en-tête se pose sur l'image, sans bandeau */
+body.in-film .nav.is-scrolled { background: transparent; border-color: transparent; -webkit-backdrop-filter: none; backdrop-filter: none; }
+body.in-film .nav.is-hidden { transform: none; }
+body.in-film .nav__links a, body.in-film .nav__brand em { color: var(--text); }
+body.in-film .totop { opacity: 0; pointer-events: none; }
+
+/* Ouverture : le slogan sur toute la largeur, le texte et les boutons dessous */
+.film__intro, .film__end { position: relative; z-index: 3; width: 100%; padding: 6rem var(--pad) clamp(1.75rem, 5vh, 3.5rem); }
 .film__intro { will-change: opacity, transform; }
-.film__intro .eyebrow { margin-bottom: clamp(.5rem, 2vh, 1.25rem); }
-.film__intro[hidden] { display: none; }
-.film__hint { margin-top: clamp(1rem, 3vh, 1.75rem); font-size: .8125rem; color: #cfd3da; display: flex; align-items: center; gap: .6rem; }
-.film__hint::before { content: ""; width: 1px; height: 1.5rem; background: var(--amber); }
+.film__intro .hero__title { font-size: min(10vw, 21vh); line-height: .88; letter-spacing: -.005em; margin-left: -.03em; }
+.film__intro .hero__bottom { padding-top: clamp(1rem, 2.6vh, 1.75rem); border-top: 1px solid rgba(255,255,255,.22); align-items: center; }
+.film__intro[hidden], .film__end [hidden] { display: none; }
 
 /* Bouton carré ambre avec barre de chargement des images */
 .film__play {
-  position: relative; display: inline-flex; align-items: center; gap: .7rem;
+  position: relative; display: inline-flex; align-items: center; justify-content: center; gap: .7rem;
   height: 3.4rem; padding: 0 1.5rem; border: 0; border-radius: 0; cursor: pointer;
   font: 600 .95rem/1 var(--sans); letter-spacing: .02em; color: #111; background: var(--amber);
   transition: background .3s var(--ease);
 }
 .film__play:hover { background: #f2b955; }
-.film__play:focus-visible { outline: 2px solid var(--text); outline-offset: 3px; }
+.film__play:focus-visible, .film__rail button:focus-visible { outline: 2px solid var(--text); outline-offset: 3px; }
+.film__play svg { animation: film-nudge 2.4s var(--ease) infinite; }
+@keyframes film-nudge { 0%, 60%, 100% { transform: none; } 30% { transform: translateY(4px); } }
 .film__load { position: absolute; left: 0; right: 0; bottom: 0; height: 3px; background: rgba(17,17,17,.18); }
 .film__load b { position: absolute; inset: 0; background: #111; transform: scaleX(0); transform-origin: left; transition: transform .3s linear; }
 .film__play.is-loaded .film__load { opacity: 0; transition: opacity .6s .4s; }
 
-/* Pendant le défilement : étape en bas à gauche, ligne de progression ambre */
-.film__caption {
-  position: absolute; z-index: 2; left: var(--pad); bottom: clamp(1.75rem, 5vh, 3.5rem);
-  font-family: var(--display); font-size: clamp(1.8rem, 3.2vw, 3rem); line-height: 1; letter-spacing: .02em;
-  text-shadow: 0 2px 18px rgba(0,0,0,.55); opacity: 0; transition: opacity .4s;
-}
-.film.is-playing .film__caption { opacity: 1; }
-.film__progress { position: absolute; z-index: 2; left: 0; right: 0; bottom: 0; height: 3px; opacity: 0; transition: opacity .4s; }
-.film__progress b { position: absolute; inset: 0; background: var(--amber); transform: scaleX(0); transform-origin: left; }
-.film.is-playing .film__progress { opacity: 1; }
+/* Étape en cours : grand titre et une phrase, qui se relaient */
+.film__stages { position: absolute; z-index: 2; left: var(--pad); right: var(--pad); bottom: clamp(5.5rem, 14vh, 8.5rem); display: grid; pointer-events: none; }
+.film__chapter { grid-area: 1 / 1; align-self: end; overflow: hidden; visibility: hidden; transition: visibility 0s .5s; }
+.film__chapter h2 { font-family: var(--display); font-size: clamp(3.4rem, 9.5vw, 10.5rem); line-height: .9; padding-top: .1em; letter-spacing: -.005em; margin-left: -.03em; }
+.film__chapter p { max-width: 30rem; margin-top: .5rem; font-size: clamp(1rem, 1.25vw, 1.2rem); line-height: 1.45; color: var(--text); }
+.film__chapter > * { opacity: 0; transform: translateY(60%); transition: transform .55s var(--ease), opacity .35s; }
+.film__chapter.is-past > * { transform: translateY(-40%); }
+.film__chapter.is-on { visibility: visible; transition: none; }
+.film__chapter.is-on > * { opacity: 1; transform: none; transition: transform .9s var(--ease) .12s, opacity .6s .12s; }
+.film__chapter.is-on p { transition-delay: .24s; }
+
+/* Frise : quatre étapes, chacune se remplit pendant qu'elle se joue ; un clic y mène */
+.film__rail { position: absolute; z-index: 3; left: var(--pad); right: var(--pad); bottom: clamp(1.25rem, 3.5vh, 2.25rem); display: grid; grid-template-columns: 24fr 33fr 19fr 24fr; gap: .5rem; opacity: 0; visibility: hidden; transition: opacity .5s, visibility 0s .5s; }
+.film.is-playing .film__rail { opacity: 1; visibility: visible; transition: opacity .5s; }
+.film__rail button { position: relative; padding: .9rem 0 .5rem; border: 0; background: none; cursor: pointer; text-align: left; font: 500 .875rem/1.2 var(--sans); color: rgba(243,239,232,.72); transition: color .3s; }
+.film__rail button::before, .film__rail button::after { content: ""; position: absolute; left: 0; top: 0; width: 100%; height: 3px; background: rgba(255,255,255,.28); }
+.film__rail button::after { background: var(--amber); transform: scaleX(var(--p, 0)); transform-origin: left; }
+.film__rail button:hover, .film__rail button[aria-current] { color: var(--text); }
 
 /* Fin : la salle finie, avec les appels à l'action */
 .film__end { position: absolute; left: 0; bottom: 0; opacity: 0; visibility: hidden; transform: translateY(1.5rem); transition: opacity .6s var(--ease), transform .6s var(--ease), visibility 0s .6s; }
-.film.is-ended .film__end { opacity: 1; visibility: visible; transform: none; transition: opacity .6s var(--ease), transform .6s var(--ease); }
-.film__end .hero__title { white-space: normal; margin-bottom: clamp(1rem, 3vh, 2rem); }
+.film.is-ended .film__end { opacity: 1; visibility: visible; transform: none; transition: opacity .8s var(--ease) .15s, transform .8s var(--ease) .15s; }
+.film__end .hero__title { white-space: normal; margin-bottom: clamp(1rem, 3vh, 2rem); font-size: min(12vw, 24vh); line-height: .86; }
 
 /* Mouvement réduit : une seule image, la salle finie */
 .film.is-still { height: auto; }
+@media (prefers-reduced-motion: reduce) { .film__play svg { animation: none; } }
 
+/* Sous 900 px, la barre d'actions occupe le bas de l'écran */
+@media (max-width: 900px) {
+  .film__stages { bottom: calc(9.5rem + env(safe-area-inset-bottom)); }
+  .film__rail { bottom: calc(5.75rem + env(safe-area-inset-bottom)); }
+  .film__intro, .film__end { padding-bottom: calc(6.5rem + env(safe-area-inset-bottom)); }
+}
 @media (max-width: 760px) {
-  .film { height: 650vh; }
   .film .hero__bottom { grid-template-columns: 1fr; }
-  .film__caption { bottom: calc(6rem + env(safe-area-inset-bottom)); }
-  .film__intro, .film__end { padding-bottom: calc(7rem + env(safe-area-inset-bottom)); }
+  .film__rail { gap: .35rem; }
+  .film__rail button { font-size: .75rem; }
+  .film__intro .hero__title { font-size: 11.2vw; }
+  .film__end .hero__title { font-size: 19vw; }
+}
+@media (max-aspect-ratio: 4/5) {
+  .film { height: 720vh; }
+  .film__canvas { background-image: url(../img/film/portrait/001.webp); }
 }
