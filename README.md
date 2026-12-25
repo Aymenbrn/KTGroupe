@@ -18,10 +18,11 @@ blender --background --factory-startup --python assets/3d/blender/tissus.py -- a
 blender --background --factory-startup --python assets/3d/blender/hangar_film.py -- --gpu --glb glb --out hd --n 300 --w 1920 --h 1080 --spp 128
 blender --background --factory-startup --python assets/3d/blender/hangar_film.py -- --gpu --glb glb --out portrait --n 300 --w 720 --h 1280 --spp 128
 python3 tools/film-images.py hd portrait assets/img/film                       # PNG -> WebP
-tools/film-boucle.sh boucle-hd boucle-portrait                                 # boucle finale -> MP4
+python3 tools/film-boucle.py boucle-hd stable-hd                               # boucle finale : supprime le scintillement (idem portrait)
+tools/film-boucle.sh stable-hd stable-portrait                                 # boucle finale -> MP4
 ```
 
-`--boucle 96` calcule à la place les 96 images de la boucle finale (24 images par seconde). `--list 0,84,239` calcule seulement ces instants ; `--blend scene.blend` enregistre la scène avec toute l'animation, à parcourir dans Blender (images 1 à 240).
+`--boucle 96` calcule à la place les 96 images de la boucle finale (24 images par seconde) ; la première, une fois stabilisée, remplace l'image 300 du film pour un passage invisible. `--list 0,84,239` calcule seulement ces instants ; `--blend scene.blend` enregistre la scène avec toute l'animation, à parcourir dans Blender (images 1 à 240).
 
 - `assets/js/main.js` : animations (GSAP + ScrollTrigger, défilement fluide Lenis), comparateurs avant/après, formulaire en 3 étapes
 - `assets/vendor/` : bibliothèques embarquées (GSAP 3.15, Lenis 1.3)
