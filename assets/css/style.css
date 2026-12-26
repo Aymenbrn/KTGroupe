@@ -804,7 +804,7 @@ body.in-film .totop { opacity: 0; pointer-events: none; }
 /* Fin : la salle finie, avec les appels à l'action */
 .film__end { position: absolute; left: 0; bottom: 0; opacity: 0; visibility: hidden; transform: translateY(1.5rem); transition: opacity .6s var(--ease), transform .6s var(--ease), visibility 0s .6s; }
 .film.is-ended .film__end { opacity: 1; visibility: visible; transform: none; transition: opacity .8s var(--ease) .15s, transform .8s var(--ease) .15s; }
-.film__end .hero__title { white-space: normal; margin-bottom: clamp(1rem, 3vh, 2rem); font-size: min(12vw, 24vh); line-height: .86; }
+.film__end .hero__title { white-space: normal; margin-bottom: clamp(1rem, 3vh, 2rem); font-size: min(7.2vw, 14.5vh); line-height: .9; }
 
 /* Mouvement réduit : une seule image, la salle finie */
 .film.is-still { height: auto; }
@@ -821,7 +821,7 @@ body.in-film .totop { opacity: 0; pointer-events: none; }
   .film__rail { gap: .35rem; }
   .film__rail button { font-size: .75rem; }
   .film__intro .hero__title { font-size: 11.2vw; }
-  .film__end .hero__title { font-size: 19vw; }
+  .film__end .hero__title { font-size: 13.5vw; }
 }
 @media (max-aspect-ratio: 4/5) {
   .film { height: 720vh; }
